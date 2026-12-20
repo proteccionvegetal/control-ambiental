@@ -6,6 +6,8 @@ const TOKEN = /^[\w-]{43}$/;
 const LIMIT = 128 * 1024;
 const ORIGIN = 'https://proteccionvegetal.github.io';
 const TTL = 24 * 60 * 60 * 1000;
+const ONE_TIME_TTL = 15 * 60 * 1000;
+const ONE_TIME_CODE = /^lc1_[\w-]{32}$/;
 const empty = () => ({revision:0,snapshot:null,alerts:[]});
 const random = n => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n))))
   .replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
@@ -61,13 +63,29 @@ export default {async fetch(req,env){
   if(!origin(req,env))return fail(null,403,'origin');
   const url=new URL(req.url), path=url.pathname;
   const hit=parsePath(path);
-  if(url.search || (!hit && path!=='/v1/rooms')) return fail(req,404,'route');
+  if(url.search || (!hit && path!=='/v1/rooms' && path!=='/v1/pairing-code')) return fail(req,404,'route');
   if(req.method==='OPTIONS')return response(req,null,204);
-  if(path==='/v1/rooms'){
+  if(path==='/v1/rooms' || path==='/v1/pairing-code'){
     if(req.method!=='POST')return fail(req,405,'method');
     const supplied=bearer(req), expected=env.CONTROL_SETUP_CODE;
-    if(!supplied || typeof expected!=='string' || !/^[\w-]{32,128}$/.test(expected) ||
-      !timingSafeEqual(await digest(supplied),await digest(expected))) return fail(req,401,'unauthorized');
+    if(!supplied || typeof expected!=='string' || !/^[\w-]{32,128}$/.test(expected))return fail(req,401,'unauthorized');
+    const suppliedHash=await digest(supplied);
+    const admin=timingSafeEqual(suppliedHash,await digest(expected));
+    const pairing=()=>env.CONTROL_ROOMS.get(env.CONTROL_ROOMS.idFromName('lemar-one-time-pairing'));
+    const scoped=(op,hash)=>pairing().fetch(new Request('https://internal.local/'+op,{
+      method:'POST',body:JSON.stringify([...hash])
+    }));
+    if(path==='/v1/pairing-code'){
+      if(!admin)return fail(req,401,'unauthorized');
+      const code='lc1_'+random(24);
+      const issued=await scoped('issue-pairing',await digest(code));
+      if(!issued.ok)return fail(req,503,'pairing');
+      return response(req,{code,expiresIn:ONE_TIME_TTL/1000},201);
+    }
+    if(!admin){
+      if(!ONE_TIME_CODE.test(supplied))return fail(req,401,'unauthorized');
+      if(!(await scoped('consume-pairing',suppliedHash)).ok)return fail(req,401,'unauthorized');
+    }
     const room=random(16), owner=random(32), viewer=random(32);
     const init=await env.CONTROL_ROOMS.get(env.CONTROL_ROOMS.idFromName(room)).fetch(
       new Request('https://internal.local/init',{method:'POST',body:JSON.stringify({
@@ -94,6 +112,26 @@ export class ControlRoom {
   }
   async fetch(req){
     const url=new URL(req.url);
+    if(url.hostname==='internal.local' && req.method==='POST' &&
+       ['/issue-pairing','/consume-pairing'].includes(url.pathname)){
+      const hash=await req.json();
+      if(!Array.isArray(hash) || hash.length!==32 || !hash.every(n=>Number.isInteger(n)&&n>=0&&n<=255))
+        return new Response(null,{status:400});
+      if(url.pathname==='/issue-pairing'){
+        const expires=Date.now()+ONE_TIME_TTL;
+        await this.storage.put('oneTimePairing',{hash,expires});
+        await this.storage.setAlarm(expires);
+        return new Response(null,{status:204});
+      }
+      const used=await this.storage.transaction(async tx=>{
+        const entry=await tx.get('oneTimePairing');
+        if(!entry || Date.now()>=entry.expires ||
+           !timingSafeEqual(new Uint8Array(entry.hash),new Uint8Array(hash)))return false;
+        await tx.delete('oneTimePairing');
+        return true;
+      });
+      return new Response(null,{status:used?204:401});
+    }
     if(url.hostname==='internal.local' && url.pathname==='/init' && req.method==='POST'){
       const hashes=await req.json();
       const expires=Date.now()+TTL;
@@ -200,6 +238,8 @@ export class ControlRoom {
   webSocketClose(ws,code){try{ws.close(code===1006?1000:code);}catch{}}
   webSocketError(ws){try{ws.close(1011,'socket error');}catch{}}
   async alarm(){
+    const pairing=await this.storage.get('oneTimePairing');
+    if(pairing?.expires>Date.now()){await this.storage.setAlarm(pairing.expires);return;}
     for(const ws of this.ctx.getWebSockets())try{ws.close(1008,'room expired');}catch{}
     await this.storage.deleteAll();
   }
