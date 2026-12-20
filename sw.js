@@ -1,6 +1,6 @@
 'use strict';
-const CACHE = 'control-ambiental-v6:' + self.registration.scope;
-const ASSETS = ['./','./index.html','./consola-ambiental.css','./consola-ambiental.js','./engine.js','./config.js','./guide.js','./manifest.webmanifest','./documentacion.html','./assets/icon.svg','./assets/icon-192.png','./assets/icon-512.png'];
+const CACHE = 'control-ambiental-v7:' + self.registration.scope;
+const ASSETS = ['./','./index.html','./control-app.css','./control-app.js','./engine.js','./config.js','./guide.js','./manifest.webmanifest','./documentacion.html','./assets/icon.svg','./assets/icon-192.png','./assets/icon-512.png'];
 const URLS = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('control-ambiental-v') && key.endsWith(':' + self.registration.scope) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
@@ -10,7 +10,7 @@ self.addEventListener('fetch', e => {
   const panel=['ambientes','invernadero','camara','oficina','curvas','camaras','alertas'];
   if(e.request.mode==='navigate' && target.origin===home.origin &&
      [home.pathname,home.pathname+'index.html'].includes(target.pathname) &&
-     panel.includes(target.searchParams.get('panel'))){
+     (panel.includes(target.searchParams.get('panel'))||target.searchParams.get('instalar')==='1')){
     e.respondWith(fetch(e.request).then(res=>res.ok?res:caches.match(home.href,{cacheName:CACHE}).then(cached=>cached||res)).catch(()=>caches.match(home.href,{cacheName:CACHE})));
     return;
   }
