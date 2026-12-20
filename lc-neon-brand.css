@@ -53,3 +53,9 @@ html:has(#lc-intro.lcb-intro[open]){overflow:hidden}
 }
 @keyframes lcb-ignite{0%,100%{opacity:0}35%,63%{opacity:.82}}
 @media(prefers-reduced-motion:reduce){.lcb-energy *,.lcb-intro .lc-subtitle{animation:none!important}}
+/* Single-line brushed wordmark and explicit replay without leaving the dashboard. */
+.lcb-intro-word{width:min(89vw,49rem)}
+.lcb-dash-wordmark{display:block;width:min(100%,34rem);height:auto;filter:drop-shadow(0 .4rem .65rem #0008)}
+#lc-replay{min-height:38px;padding:.35rem .7rem;font-size:.82rem;color:var(--text);border-color:#45434c}
+#lc-replay:hover,#lc-replay:focus-visible{color:var(--accent);border-color:var(--accent)}
+@media(max-height:475px){.lcb-intro-word{width:min(81vw,42rem)}}

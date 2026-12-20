@@ -54,7 +54,7 @@ try {
   await until("document.querySelector('.lcb-hero-symbol').naturalWidth>0");
   assert.equal(await ev("getComputedStyle(document.querySelector('.lcb-hero-symbol')).animationName"),"lcb-float");
   await saveShot("lemar-neon-dashboard.png");
-  await ev("sessionStorage.removeItem('lemar:control:intro:v1')");
+  await ev("sessionStorage.removeItem('lemar:control:intro:v2')");
   await cmd("Emulation.setDeviceMetricsOverride",{width:393,height:852,deviceScaleFactor:1,mobile:true});
   await navigate("");
   await until("document.querySelector('#lc-intro').open");
@@ -73,7 +73,15 @@ try {
   await navigate("");
   assert.equal(await ev("document.querySelector('#lc-intro').open"),false,"once per tab session");
   await until("document.querySelector('#run').textContent.includes('Reanudar')");
-  await ev("sessionStorage.removeItem('lemar:control:intro:v1')");
+  await ev("document.querySelector('#lc-replay').click()");
+  await until("document.querySelector('#lc-intro').open && document.querySelector('.lcb-intro-word').naturalWidth > 0");
+  assert.equal(await ev("document.querySelector('.lcb-intro-word').naturalWidth/document.querySelector('.lcb-intro-word').naturalHeight"),11.36);
+  await ev("document.querySelector('#lc-skip').click()");
+  assert.equal(await ev("document.querySelector('#lc-intro').open"),false);
+  await navigate("?intro=1");
+  await until("document.querySelector('#lc-intro').open");
+  await ev("document.querySelector('#lc-skip').click()");
+  await ev("sessionStorage.removeItem('lemar:control:intro:v2')");
   await cmd("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
   await navigate("");
   assert.equal(await ev("document.querySelector('#lc-intro').open"),false,"reduced motion skips intro");

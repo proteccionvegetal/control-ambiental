@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1136 100" width="1136" height="100" role="img" aria-labelledby="title">
+<title id="title">Lemar Control</title>
+<defs>
+ <linearGradient id="alloy" x1="0" y1="0" x2="0" y2="1">
+  <stop stop-color="#f8f8fa"/><stop offset=".41" stop-color="#c4c6cb"/>
+  <stop offset=".60" stop-color="#8e9198"/><stop offset=".63" stop-color="#a4a7ad"/>
+  <stop offset="1" stop-color="#e1e2e4"/>
+ </linearGradient>
+ <linearGradient id="amber" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#f4611d"/><stop offset="1" stop-color="#ffb576"/></linearGradient>
+ <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feDropShadow dx="0" dy="0" stdDeviation="1.8" flood-color="#ff7428" flood-opacity=".53"/></filter>
+ <path id="letter-l" d="M0 2h13v47q0 8 8 8h52l-10 12H18Q0 69 0 52z"/>
+ <path id="letter-e" d="M80 2 70 14H23q-10 0-10 10v23q0 10 10 10h56L69 69H20Q0 69 0 49V22Q0 2 20 2zM24 30h47l-9 11H24z"/>
+ <path id="letter-m" d="M0 69V2h13l30 32L73 2h13v67H73V21L43 52 13 21v48z"/>
+ <path id="letter-a" d="M0 69 32 7Q35 2 41 2h7q6 0 9 5l33 62H74l-8-15H26l6-11h28L45 14 16 69z"/>
+ <path id="letter-r" d="M0 69V2h61q20 0 20 18v4q0 15-15 18L41 42l42 40H66L13 32h48q8 0 8-8v-3q0-7-8-7H13v55z"/>
+ <path id="letter-c" d="M81 2 71 14H23q-10 0-10 10v23q0 10 10 10h58L71 69H20Q0 69 0 49V22Q0 2 20 2z"/>
+ <path id="letter-o" d="M20 2h44q20 0 20 20v27q0 20-20 20H20Q0 69 0 49V22Q0 2 20 2zM23 14q-10 0-10 10v23q0 10 10 10h38q10 0 10-10V24q0-10-10-10z"/>
+ <path id="letter-n" d="M0 69V2h13l58 50V2h13v67H72L13 19v50z"/>
+ <path id="letter-t" d="M0 2h84L74 14H47v55H34V14H0z"/>
+</defs>
+<g fill="url(#alloy)" fill-rule="evenodd" transform="translate(4 7)">
+ <use href="#letter-l" x="0"/><use href="#letter-e" x="80"/><use href="#letter-m" x="168"/><use href="#letter-a" x="263"/><use href="#letter-r" x="360"/>
+ <use href="#letter-c" x="482"/><use href="#letter-o" x="571"/><use href="#letter-n" x="663"/><use href="#letter-t" x="754"/><use href="#letter-r" x="844"/><use href="#letter-o" x="934"/><use href="#letter-l" x="1026"/>
+</g>
+<g fill="url(#amber)" filter="url(#glow)">
+ <path d="M118 79h20l-7 9h-19z"/>
+ <path d="M738 9h13v9l-13 6z"/>
+</g>
+</svg>

@@ -1,6 +1,6 @@
 'use strict';
-const CACHE = 'control-ambiental-v11:' + self.registration.scope;
-const ASSETS = ['./','./index.html','./lc-neon-brand.css?v=1','./assets/lc-neon-m.svg','./assets/lc-neon-wordmark.svg','./control-app.css?v=lc1','./dashboard-matte.css?v=2','./control-app.js?v=lc-neon1','./engine.js','./brand-intro.js?v=neon1','./config.js?v=lc1','./guide.js','./manifest.webmanifest?v=lc-neon1','./documentacion.html','./assets/lc-graphite-icon.svg','./assets/lc-graphite-192.png','./assets/lc-graphite-512.png'];
+const CACHE = 'control-ambiental-v12:' + self.registration.scope;
+const ASSETS = ['./','./index.html','./lc-neon-brand.css?v=2','./assets/lc-neon-m.svg','./assets/lc-verge-wordmark.svg','./control-app.css?v=lc1','./dashboard-matte.css?v=2','./control-app.js?v=lc-neon1','./engine.js','./brand-intro.js?v=neon2','./config.js?v=lc1','./guide.js','./manifest.webmanifest?v=lc-neon1','./documentacion.html','./assets/lc-graphite-icon.svg','./assets/lc-graphite-192.png','./assets/lc-graphite-512.png'];
 const URLS = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('control-ambiental-v') && key.endsWith(':' + self.registration.scope) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
@@ -10,7 +10,7 @@ self.addEventListener('fetch', e => {
   const panel=['ambientes','invernadero','camara','oficina','curvas','camaras','alertas'];
   if(e.request.mode==='navigate' && target.origin===home.origin &&
      [home.pathname,home.pathname+'index.html'].includes(target.pathname) &&
-     (panel.includes(target.searchParams.get('panel'))||target.searchParams.get('instalar')==='1')){
+     (panel.includes(target.searchParams.get('panel'))||target.searchParams.get('instalar')==='1'||target.searchParams.get('intro')==='1')){
     e.respondWith(fetch(e.request).then(res=>res.ok?res:caches.match(home.href,{cacheName:CACHE}).then(cached=>cached||res)).catch(()=>caches.match(home.href,{cacheName:CACHE})));
     return;
   }
