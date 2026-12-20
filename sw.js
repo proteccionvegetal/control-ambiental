@@ -1,6 +1,6 @@
 'use strict';
-const CACHE = 'control-ambiental-v8:' + self.registration.scope;
-const ASSETS = ['./','./index.html','./control-app.css','./control-app.js','./engine.js','./brand-intro.js','./config.js','./guide.js','./manifest.webmanifest','./documentacion.html','./assets/lemar-control.svg','./assets/lemar-control-192.png','./assets/lemar-control-512.png'];
+const CACHE = 'control-ambiental-v9:' + self.registration.scope;
+const ASSETS = ['./','./index.html','./control-app.css?v=lc1','./control-app.js?v=lc1','./engine.js','./brand-intro.js','./config.js?v=lc1','./guide.js','./manifest.webmanifest?v=lc1','./documentacion.html','./assets/lemar-control.svg','./assets/lemar-control-192.png','./assets/lemar-control-512.png'];
 const URLS = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('control-ambiental-v') && key.endsWith(':' + self.registration.scope) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));

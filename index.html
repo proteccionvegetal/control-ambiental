@@ -5,8 +5,8 @@
 <title>Lemar Control</title>
 <link rel="icon" href="./assets/lemar-control.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/lemar-control-192.png">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./control-app.css">
+<link rel="manifest" href="./manifest.webmanifest?v=lc1">
+<link rel="stylesheet" href="./control-app.css?v=lc1">
 </head>
 <body>
 <dialog id="lc-intro" aria-labelledby="lc-intro-title">
@@ -48,8 +48,8 @@
 </div></main></div><dialog id="profile-dialog" aria-labelledby="profile-title"><header class="profile-head"><div><span class="eyebrow">PERSONALIZACIÓN</span><h2 id="profile-title">Mi perfil</h2></div><button id="profile-close" type="button" aria-label="Cerrar perfil">Cerrar</button></header><p class="muted">El nombre, la foto y el color se guardan solo en este navegador. Este perfil no inicia sesión ni concede permisos.</p><form id="profile-form"><div class="photo-editor"><span class="avatar"><img alt="" data-profile-photo hidden><span data-profile-initials>CA</span></span><div><label for="profile-upload">Foto de perfil (opcional)</label><input id="profile-upload" type="file" accept="image/jpeg,image/png,image/webp"><button id="profile-remove" type="button">Quitar foto</button></div></div><label class="profile-field">Nombre visible<input id="profile-name" maxlength="42" autocomplete="nickname" placeholder="Operador local"></label><label class="profile-field">Área o etiqueta<input id="profile-area" maxlength="38" placeholder="Ej.: Invernadero"></label><fieldset class="theme-picker"><legend>Color del tablero</legend><div><button type="button" data-color="jade" aria-pressed="false"><i></i>Jade</button><button type="button" data-color="lima" aria-pressed="false"><i></i>Lima</button><button type="button" data-color="cian" aria-pressed="false"><i></i>Cian</button><button type="button" data-color="ambar" aria-pressed="false"><i></i>Ámbar</button><button type="button" data-color="violeta" aria-pressed="false"><i></i>Violeta</button><button type="button" data-color="fucsia" aria-pressed="false"><i></i>Fucsia</button></div></fieldset><p id="profile-feedback" class="muted" role="status"></p><button id="profile-save" type="submit">Guardar perfil</button></form></dialog>
 <footer><span>LEMARSCIENCE · CONTROL AMBIENTAL</span><a href="./documentacion.html">Cómo funciona</a></footer>
 <dialog id="install-help" aria-labelledby="install-title"><header class="profile-head"><div><span class="eyebrow">ACCESO DIRECTO</span><h2 id="install-title">Instalar Lemar Control</h2></div><button id="install-close" type="button" aria-label="Cerrar ayuda de instalación">Cerrar</button></header><p id="install-note" class="muted">Si el navegador no abre la instalación automáticamente, usá su menú:</p><ul id="install-manual" class="install-manual"><li><strong>Chrome en PC:</strong> ⋮ → Transmitir, guardar y compartir → Instalar página como app.</li><li><strong>Edge en PC:</strong> ⋯ → Aplicaciones → Instalar este sitio como una aplicación.</li><li><strong>Chrome en Android:</strong> ⋮ → Agregar a la pantalla principal → Instalar.</li><li><strong>Safari en iPhone:</strong> Compartir → Agregar a pantalla de inicio.</li></ul><p class="muted">Si ya la instalaste en Windows, buscá Lemar Control en el menú Inicio.</p></dialog><noscript>Activá JavaScript para usar el simulador.</noscript>
-<script src="./config.js"></script>
+<script src="./config.js?v=lc1"></script>
 <script src="./brand-intro.js" defer></script>
-<script type="module" src="./control-app.js"></script>
+<script type="module" src="./control-app.js?v=lc1"></script>
 </body>
 </html>
