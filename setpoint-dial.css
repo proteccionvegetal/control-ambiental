@@ -10,7 +10,5 @@
 .setpoint-ring-track { stroke:#483530; }
 .setpoint-ring-value { stroke:#ff843d; filter:drop-shadow(0 0 4px #ef6f3499); transition:stroke-dasharray .12s ease-out; }
 .environment .controls .setpoint-face output { color:#fff2e8; font-size:clamp(.9rem,1.8vw,1.13rem); font-weight:750; font-variant-numeric:tabular-nums; text-align:center; pointer-events:none; z-index:1; }
-.setpoint-actions { display:flex; align-items:center; justify-content:center; gap:.3rem; font-size:.69rem; color:#ccbbb3; white-space:nowrap; }
-.setpoint-actions button { display:grid; place-items:center; min-height:2.45rem; min-width:2rem; padding:0 .1rem; font-size:1rem; }
-@media(pointer:coarse) { .setpoint-actions button { min-height:2.75rem; min-width:2.3rem; } }
+.setpoint-limits { font-size:.69rem; color:#ccbbb3; white-space:nowrap; font-variant-numeric:tabular-nums; }
 @media(prefers-reduced-motion:reduce) { .setpoint-ring-value { transition:none; } }

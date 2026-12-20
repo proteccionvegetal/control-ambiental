@@ -555,12 +555,10 @@ function renderValues() {
     view.mode.disabled=isViewer();
     view.modeNote.textContent=state.mode==="histeresis" ? "Usa una banda alrededor del objetivo." : "Actúa al cruzar el límite elegido.";
     for(const c of p.controls) {
-      const {input,out,arc,down,up,face}=view.controls[c.id];
+      const {input,out,arc,face}=view.controls[c.id];
       const value=state.setpoints[c.id], fraction=(value-c.min)/(c.max-c.min);
       const text=fmt(value,Number.isInteger(c.step)?0:1)+" "+c.unit;
       input.disabled=isViewer();
-      down.disabled=isViewer() || value<=c.min;
-      up.disabled=isViewer() || value>=c.max;
       face.classList.toggle("is-readonly",isViewer());
       out.textContent=text;
       input.value=value;
@@ -626,7 +624,7 @@ function initEnvironments() {
     for(const c of p.controls) {
       const tile=el("div",undefined,"setpoint-dial"), label=el("label",c.label),
         input=el("input",undefined,"setpoint-range"), out=el("output"),
-        face=el("div",undefined,"setpoint-face"), actions=el("div",undefined,"setpoint-actions");
+        face=el("div",undefined,"setpoint-face");
       input.type="range"; input.id="input-"+id+"-"+c.id; input.min=c.min; input.max=c.max; input.step=c.step;input.value=state.setpoints[c.id];
       label.htmlFor=input.id;
       out.htmlFor=input.id;
@@ -637,15 +635,9 @@ function initEnvironments() {
       const circle={cx:50,cy:50,r:41,pathLength:100,transform:"rotate("+(DIAL_START-90)+" 50 50)"};
       svgNode(meter,"circle",{...circle,class:"setpoint-ring-track","stroke-dasharray":DIAL_SWEEP/3.6+" 100"});
       const arc=svgNode(meter,"circle",{...circle,class:"setpoint-ring-value","stroke-dasharray":"0 100"});
-      const down=el("button","−"),up=el("button","+");
-      down.type=up.type="button";
-      down.setAttribute("aria-label","Bajar "+c.label.toLowerCase());
-      up.setAttribute("aria-label","Subir "+c.label.toLowerCase());
       const commit=(value,message)=>transact(()=>setState(id,s=>setSetpoint(s,c.id,value),message));
       input.addEventListener("input",()=>commit(Number(input.value)));
       input.addEventListener("change",()=>commit(Number(input.value),c.label+" actualizada"));
-      down.addEventListener("click",()=>{input.stepDown();commit(Number(input.value),c.label+" actualizada");});
-      up.addEventListener("click",()=>{input.stepUp();commit(Number(input.value),c.label+" actualizada");});
       const point=e=>{
         const rect=face.getBoundingClientRect(),r=rect.width/2;
         return {x:e.clientX-rect.left-r,y:e.clientY-rect.top-rect.height/2,r};
@@ -664,9 +656,10 @@ function initEnvironments() {
         const value=dialValue(x,y,c.min,c.max,c.step);
         if(value!==sessions[id].state.setpoints[c.id]) commit(value);
       });
-      actions.append(down,el("span",fmt(c.min,Number.isInteger(c.step)?0:1)+"–"+fmt(c.max,Number.isInteger(c.step)?0:1)),up);
+      const rangeLabel=el("span",fmt(c.min,Number.isInteger(c.step)?0:1)+"–"+fmt(c.max,Number.isInteger(c.step)?0:1),"setpoint-limits");
+      rangeLabel.setAttribute("aria-hidden","true");
       face.append(meter,out);
-      tile.append(label,input,face,actions);controls.append(tile);view.controls[c.id]={input,out,arc,down,up,face};
+      tile.append(label,input,face,rangeLabel);controls.append(tile);view.controls[c.id]={input,out,arc,face};
     }
     const outputs=el("ul",undefined,"actuators");
     for(const a of p.actuators) {
