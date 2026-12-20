@@ -1,0 +1,8 @@
+{
+  "name": "control-ambiental-web-push",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" },
+  "dependencies": { "web-push": "3.6.7" }
+}
