@@ -6,7 +6,7 @@
 <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./panel-unificado.css">
+<link rel="stylesheet" href="./panel-ventanas.css">
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -17,6 +17,8 @@
 <section class="intro" aria-labelledby="zone-name"><div><span class="eyebrow">PANEL DE OPERACIÓN</span><h1 id="zone-name">Control Ambiental</h1><p id="zone-description">Invernadero, cámara controlada y oficina en el mismo tablero.</p><nav class="console-nav" aria-label="Ir a una sección"><span class="status" id="run-status"></span><a class="console-link" href="#ambientes">Ambientes</a><a class="console-link" href="#curvas">Curvas</a><a class="console-link" href="#camaras">Cámaras</a><a class="console-link" href="#bandeja">Alertas</a></nav></div><div class="overview-stamp" aria-hidden="true"><div class="radial-disc"><b>03</b></div><span>AMBIENTES<br>EN UN PANEL</span></div></section>
 <div class="toolbar" aria-label="Controles generales"><button id="run" type="button">Pausar todo</button><button id="advance" type="button">+1 min para todos</button><label>Velocidad<select id="speed"><option value="1">×1</option><option value="5">×5</option><option value="20">×20</option></select></label><span id="time" class="toolbar-state" aria-live="polite"></span><small id="sync-scope" class="sync-scope"></small></div>
 <p id="feedback" class="muted feedback" role="status"></p>
+<div id="window-header" class="window-header" hidden><div><span class="eyebrow">VENTANA DE MONITOR</span><h1 id="window-title"></h1></div><a href="./" id="window-back">Volver al tablero</a><button type="button" id="window-close">Cerrar esta ventana</button></div>
+<details id="windows" class="windows"><summary>Monitores <span class="eyebrow">VENTANAS SEPARADAS</span></summary><p class="muted">Separá un panel y arrastrá su ventana a otra pantalla. Cerrala o elegí «Reintegrar» para devolver ese panel al tablero.</p><div class="window-buttons" id="window-buttons"></div><p id="window-status" class="muted" role="status"></p></details>
 <section id="ambientes" aria-labelledby="env-title"><span class="eyebrow">OPERACIÓN</span><h2 id="env-title">Ambientes</h2><div id="environment-grid"></div></section>
 <div class="layout">
 <section class="panel trend" id="curvas" aria-labelledby="trend-title"><div class="section-top"><div><span class="eyebrow">TELEMETRÍA</span><h2 id="trend-title">Todas las curvas</h2></div><a href="#camaras">Ir a cámaras</a></div><p id="chart-note" class="muted">Hasta 90 minutos simulados. Cada variable conserva su propia escala y unidad.</p><div id="chart"></div></section>
@@ -26,6 +28,6 @@
 <footer><span>LEMARSCIENCE · CONTROL AMBIENTAL</span><a href="./documentacion.html">Cómo funciona</a></footer>
 <noscript>Activá JavaScript para usar el simulador.</noscript>
 <script src="./config.js"></script>
-<script type="module" src="./panel-unificado.js"></script>
+<script type="module" src="./panel-ventanas.js"></script>
 </body>
 </html>
