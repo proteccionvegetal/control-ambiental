@@ -1,0 +1,17 @@
+name = "lemar-control-simulacion"
+main = "worker.mjs"
+workers_dev = true
+preview_urls = false
+compatibility_date = "2025-06-01"
+compatibility_flags = ["nodejs_compat", "durable_object_io_tasks_prevent_eviction"]
+
+[observability]
+enabled = false
+
+[[durable_objects.bindings]]
+name = "CONTROL_ROOMS"
+class_name = "ControlRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ControlRoom"]
