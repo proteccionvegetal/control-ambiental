@@ -4,6 +4,8 @@ const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const ROOM = /^[A-Za-z0-9_-]{22}$/;
 const OWNER_KEY = "lemar:ambiental:sync:owner:v1";
 const VIEWER_KEY = "lemar:ambiental:sync:viewer:v1";
+const ANDROID_VIEWER_KEY = "lemar:ambiental:sync:android-viewer:v1";
+const ROOM_LIFETIME = 24 * 60 * 60 * 1000;
 const CHANNEL_KEY = "ca-room";
 const verified = value => value && ROOM.test(value.room || "") && TOKEN.test(value.token || "");
 function read(store,key) {
@@ -29,13 +31,15 @@ export function takeInvitation(url,replace) {
   const [room,token,extra]=hash.slice(CHANNEL_KEY.length+1).split(".");
   return !extra && verified({room,token}) ? {room,token} : null;
 }
-export function createRemoteSync({paint,enter,leave,receive,payload,now=Date.now}) {
+export function createRemoteSync({paint,enter,leave,receive,payload,rememberViewer=false,now=Date.now}) {
   const base=origin();
   let role="local", auth=null, viewer="", socket=null, revision=-1, generation=0;
   let busy=false, dirty=false, expedited=false, expired=false;
   let retryAt=0, pollAt=0, lastPacket=0, lastWrite=-Infinity, wsFailures=0, wsSeen=false;
-  const invitation=takeInvitation(new URL(location.href), url=>history.replaceState(history.state,"",url));
-  const update = text => paint({role,text,configured:Boolean(base),canShare:role==="owner"&&!!viewer});
+  const startUrl=new URL(location.href);
+  const givenLink=startUrl.hash.startsWith("#"+CHANNEL_KEY+"=");
+  const invitation=takeInvitation(startUrl, url=>history.replaceState(history.state,"",url));
+  const update = text => paint({role,text,roomLabel:auth?.room?.slice(-5).toUpperCase()||"",configured:Boolean(base),canShare:role==="owner"&&!!viewer&&!expired});
   const endpoint = (suffix="") => base+"/v1/rooms"+suffix;
   const request = async (url,token,init={}) => {
     const headers={Authorization:"Bearer "+token};
@@ -46,13 +50,20 @@ export function createRemoteSync({paint,enter,leave,receive,payload,now=Date.now
   };
   const stateURL=()=>endpoint("/"+auth.room+"/state");
   function result(value) {
-    if(!value || !Number.isSafeInteger(value.revision) || value.revision<0) return;
+    if(!value || !Number.isSafeInteger(value.revision) || value.revision<0 || value.revision<revision) return;
+    if(value.revision>revision && value.snapshot){
+      if(receive(value,revision>0)===false){update("No pude leer los datos de esta PC. Actualizá Lemar Control en ambos dispositivos.");return;}
+      revision=value.revision;
+    }
     lastPacket=now();
-    if(value.revision>revision && value.snapshot && receive(value,revision>0)!==false) revision=value.revision;
-    update(value.snapshot && revision>=0 ? "Viendo la simulación de la PC · solo lectura" : "Vinculado · esperando datos de la PC");
+    update(revision>=0 ? "Viendo la simulación de la PC · solo lectura" : "Vinculado · esperando datos de la PC");
   }
   function markExpired(){
     expired=true;
+    if(role==="viewer"){
+      save("sessionStorage",VIEWER_KEY,null);
+      if(rememberViewer && read("localStorage",ANDROID_VIEWER_KEY)?.room===auth?.room)save("localStorage",ANDROID_VIEWER_KEY,null);
+    }
     if(socket){socket.close();socket=null;}
     update(role==="viewer"?"El enlace venció o no es válido. Pedí a la PC un enlace nuevo.":"La sala venció o no es válida. Salí del vínculo para crear uno nuevo.");
   }
@@ -60,7 +71,10 @@ export function createRemoteSync({paint,enter,leave,receive,payload,now=Date.now
     generation++;
     if(socket) {socket.close(); socket=null;}
     if(role==="viewer") leave();
-    if(role==="viewer") save("sessionStorage",VIEWER_KEY,null);
+    if(role==="viewer"){
+      save("sessionStorage",VIEWER_KEY,null);
+      if(rememberViewer && read("localStorage",ANDROID_VIEWER_KEY)?.room===auth?.room)save("localStorage",ANDROID_VIEWER_KEY,null);
+    }
     if(role==="owner") save("sessionStorage",OWNER_KEY,null);
     role="local"; auth=null; viewer=""; revision=-1; busy=false; dirty=false; expedited=false; expired=false; retryAt=0; pollAt=0; lastPacket=0;lastWrite=-Infinity;wsFailures=0;wsSeen=false;
     update(base?"Demo local · sin vincular":"Solo local · backend no configurado");
@@ -68,7 +82,11 @@ export function createRemoteSync({paint,enter,leave,receive,payload,now=Date.now
   function attachViewer(value) {
     if (!base) return;
     stop();
-    role="viewer"; auth=value; save("sessionStorage",VIEWER_KEY,auth); enter();
+    role="viewer"; auth={room:value.room,token:value.token};
+    const until=Number.isSafeInteger(value.until) ? value.until : now()+ROOM_LIFETIME;
+    save("sessionStorage",VIEWER_KEY,{...auth,until});
+    if(rememberViewer)save("localStorage",ANDROID_VIEWER_KEY,{...auth,until,origin:base});
+    enter();
     update("Conectando al tablero de la PC…");tick();
   }
   function attachOwner(value) {
@@ -137,9 +155,25 @@ export function createRemoteSync({paint,enter,leave,receive,payload,now=Date.now
   }
   const owner=read("sessionStorage",OWNER_KEY);
   const priorViewer=read("sessionStorage",VIEWER_KEY);
-  if(base && (invitation || priorViewer)) attachViewer(invitation || priorViewer);
-  else if(base && owner?.origin===base) attachOwner(owner);
-  else update(invitation?"No se pudo usar el enlace: backend no configurado":base?"Demo local · sin vincular":"Solo local · backend no configurado");
+  const remembered=rememberViewer ? read("localStorage",ANDROID_VIEWER_KEY) : null;
+  const validSaved=remembered?.origin===base && Number.isSafeInteger(remembered.until) && remembered.until>now() ? remembered : null;
+  if(remembered && !validSaved)save("localStorage",ANDROID_VIEWER_KEY,null);
+  if(base && invitation)attachViewer(invitation);
+  else if(givenLink)update(!base?"No se pudo usar el enlace: backend no configurado":"El enlace está incompleto. Copialo de nuevo en la PC.");
+  else if(base && owner?.origin===base)attachOwner(owner);
+  else if(base && priorViewer && (!Number.isSafeInteger(priorViewer.until) || priorViewer.until>now()))attachViewer(priorViewer);
+  else if(base && validSaved)attachViewer(validSaved);
+  else update(base?"Demo local · sin vincular":"Solo local · backend no configurado");
+  if(base && rememberViewer) window.addEventListener("storage",event=>{
+    if(event.key!==ANDROID_VIEWER_KEY || role==="owner")return;
+    const linked=read("localStorage",ANDROID_VIEWER_KEY);
+    if(linked?.origin===base && Number.isSafeInteger(linked.until) && linked.until>now()){
+      if(!auth || linked.room!==auth.room || linked.token!==auth.token)attachViewer(linked);
+    }else if(role==="viewer"){
+      stop();
+      update("Se cerró el vínculo de este Android. Abrí el enlace de la PC para conectarte.");
+    }
+  });
   if(base) setInterval(tick,350);
   async function pushRequest(path, options={}){
     if(!base || role!=="viewer" || !auth ||

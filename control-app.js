@@ -1,7 +1,7 @@
 import { DIAL_START, DIAL_SWEEP, dialValue } from "./setpoint-dial.js?v=1";
 import { PROFILES, createState, step, setSetpoint, setMode, toggleEvent } from "./engine.js?v=door1";
-import { createRemoteSync } from "./remote-sync.js?v=diag1";
-import { wirePush } from "./push-client.js?v=diag1";
+import { createRemoteSync } from "./remote-sync.js?v=sync2";
+import { wirePush,androidChrome } from "./push-client.js?v=diag1";
 let remoteSync=null, parking=null, remoteInbox=[], remoteSeen=new Set(), remoteKnown=new Set();
 const outbound=new Map();
 const isViewer=()=>!!parking;
@@ -837,8 +837,11 @@ function initRemote() {
     button:$("push-toggle"),description:$("push-description"),warn:text=>{$("push-result").textContent=text;}
   });
   remoteSync=createRemoteSync({
-    paint({role,text,configured,canShare}) {
+    rememberViewer:androidChrome(),
+    paint({role,text,roomLabel,configured,canShare}) {
       $("remote-status").textContent=text;
+      $("remote-room").hidden=!roomLabel;
+      $("remote-room").textContent=roomLabel?"Vínculo "+roomLabel+(role==="viewer"?" · Estado de la PC":" · Esta PC comparte los cambios"):"";
       form.hidden=!configured || role!=="local";
       $("remote-copy").hidden=!canShare;
       $("remote-push-check").hidden=!canShare;

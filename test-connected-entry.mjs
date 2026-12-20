@@ -186,6 +186,9 @@ try {
   await until("document.querySelector('#remote-status').textContent.includes('solo lectura')");
   assert.equal(await ev("document.querySelector('#run').disabled"),true);
   assert.equal(await ev("document.querySelector('#alerts').innerText.includes('Puerta abierta')"),true);
+  assert.equal(await ev("document.querySelector('#remote-room').textContent.includes('RRRRR')"),true);
+  assert.equal(await ev("document.querySelector('#event-invernadero-puerta').getAttribute('aria-checked')"),"true");
+  assert.equal(await ev("document.querySelector('#event-camara-puerta').getAttribute('aria-checked')"),"true");
   assert.equal(await ev("document.querySelector('#alert-notice').hidden"),true,"opening a viewer does not replay old notices");
   await ev(`(() => {
     const packet=JSON.parse(sessionStorage.getItem("fixture-wire"));
@@ -207,6 +210,19 @@ try {
   await until("document.querySelector('#push-result').textContent.includes('Avisos desactivados')");
   assert.equal(await ev("sessionStorage.getItem('fixture-sub')"),null);
   assert.equal(await ev("JSON.parse(sessionStorage.getItem('fixture-requests')).some(([method,path])=>method==='DELETE'&&path.includes('/push/devices/'))"),true);
+  await ev("sessionStorage.removeItem('lemar:ambiental:sync:viewer:v1');sessionStorage.removeItem('lemar:ambiental:sync:owner:v1')");
+  await navigate("?fixture=restore");
+  await until("document.querySelector('#remote-status').textContent.includes('solo lectura')");
+  assert.equal(await ev("document.querySelector('#event-invernadero-puerta').getAttribute('aria-checked')"),"true","Android recalls the linked read-only state after a new launch");
+  await ev(`(() => {
+    const key="lemar:ambiental:sync:android-viewer:v1";
+    const data=JSON.parse(localStorage.getItem(key));
+    data.room="Z".repeat(22);
+    localStorage.setItem(key,JSON.stringify(data));
+    window.dispatchEvent(new StorageEvent("storage",{key,newValue:JSON.stringify(data)}));
+  })()`);
+  await until("document.querySelector('#remote-room').textContent.includes('ZZZZZ')");
+  await until("document.querySelector('#remote-status').textContent.includes('solo lectura')");
   await ev("window.fixtureExpired=true");
   await until("document.querySelector('#remote-status').innerText.includes('venció')");
   assert.equal(await ev("document.querySelector('#push-toggle').disabled"),true);
