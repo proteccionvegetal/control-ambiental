@@ -110,9 +110,6 @@ export function initCircuit({root,ids,profiles,labels,getState,clock,getRunning,
       ["Raspberry Pi → Lemar Control","Puente HTTPS por implementar","Envía datos y confirmaciones a la app; no abrir el broker a Internet."],
       ["App → ESP32","Orden autenticada de ida y confirmación de vuelta","Se muestra el valor aplicado solo una vez confirmado. El nodo conserva reglas locales si no hay red."],
     ],"Bus, red y aplicación"));
-    const ref=n("p","Referencia de arquitectura: ");
-    const link=n("a","simulador de automatización de FlorCada");link.href="https://github.com/FlorCada/simulador-automatizacion";ref.append(link);
-    blocks.push(ref);
     reportBody.replaceChildren(...blocks);
   }
   function update(force=false){
