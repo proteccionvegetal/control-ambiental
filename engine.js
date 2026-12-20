@@ -41,9 +41,9 @@ export const PROFILES={
 };
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
-const annotate=(s,id,condition,title,description)=>{
+const annotate=(s,id,condition,title,description,code)=>{
   if(condition&&!s.conditions[id]){
-    s.alerts.unshift({time:s.time,level:'warning',title,description});
+    s.alerts.unshift({time:s.time,level:'warning',title,description,...(code?{code}:{})});
   }else if(!condition&&s.conditions[id]){
     s.alerts.unshift({time:s.time,level:'success',title:'Restablecido: '+title,description:'La condición dejó de estar activa en la simulación.'});
   }
@@ -56,7 +56,7 @@ export function createState(profileId){
   const p=PROFILES[profileId];
   return {profileId,time:0,values:{...p.initial},setpoints:{...p.defaults},
     actuators:Object.fromEntries(p.actuators.map(({id})=>[id,false])),
-    activeEvents:[],mode:'histeresis',alerts:[],conditions:{}};
+    activeEvents:[],mode:'histeresis',alerts:[],conditions:{},doorOpenCount:0};
 }
 export function setSetpoint(state,id,n){
   const s=copy(state), c=PROFILES[s.profileId].controls.find(x=>x.id===id);
@@ -71,8 +71,15 @@ export function setMode(state,mode){
 }
 export function toggleEvent(state,id){
   const s=copy(state);
-  if(PROFILES[s.profileId].events.some(e=>e.id===id))
-    s.activeEvents=s.activeEvents.includes(id)?s.activeEvents.filter(x=>x!==id):[...s.activeEvents,id];
+  if(PROFILES[s.profileId].events.some(e=>e.id===id)){
+    const wasOn=s.activeEvents.includes(id);
+    s.activeEvents=wasOn?s.activeEvents.filter(x=>x!==id):[...s.activeEvents,id];
+    if(id==='puerta' && !wasOn){
+      s.doorOpenCount=(s.doorOpenCount || 0)+1;
+      s.alerts.unshift({time:s.time,level:'warning',title:'Puerta abierta',description:'Entra aire exterior y el ambiente pierde estabilidad.',code:'door_open',doorOpenCount:s.doorOpenCount});
+      s.alerts=s.alerts.slice(0,100);
+    }
+  }
   return s;
 }
 
@@ -122,12 +129,11 @@ export function step(state){
     v.consumo=powered?35+occupied*85+(a.calefaccion?1050:0)+(a.enfriamiento?780:0)+(a.lampara?67:0):0;
   }
   for(const m of p.metrics)v[m.id]=clamp(v[m.id],m.min,m.max);
-  annotate(s,'corte',!powered,'Corte eléctrico','Los actuadores simulados están apagados.');
-  annotate(s,'puerta',open,'Puerta abierta','Entra aire exterior y el ambiente pierde estabilidad.');
+  annotate(s,'corte',!powered,'Corte eléctrico','Los actuadores simulados están apagados.','corte');
   annotate(s,'temperatura',Math.abs(v.temperatura-b.temperatura)>=3||(s.conditions.temperatura&&Math.abs(v.temperatura-b.temperatura)>2),
-    'Temperatura fuera de objetivo','La diferencia con el objetivo alcanzó 3 °C.');
+    'Temperatura fuera de objetivo','La diferencia con el objetivo alcanzó 3 °C.',v.temperatura>b.temperatura?'temperatura_alta':'temperatura_baja');
   if(greenhouse||chamber)annotate(s,'humedad',Math.abs(v.humedad-b.humedad)>=12||(s.conditions.humedad&&Math.abs(v.humedad-b.humedad)>9),
-    'Humedad fuera de objetivo','La diferencia con el objetivo alcanzó 12 puntos porcentuales.');
+    'Humedad fuera de objetivo','La diferencia con el objetivo alcanzó 12 puntos porcentuales.',v.humedad>b.humedad?'humedad_alta':'humedad_baja');
   if(greenhouse)annotate(s,'suelo',v.suelo<b.suelo-10||(s.conditions.suelo&&v.suelo<b.suelo-7),
     'Sustrato seco','La humedad del sustrato cayó más de 10 puntos por debajo del objetivo.');
   return s;

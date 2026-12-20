@@ -1,0 +1,2 @@
+.remote-sync{margin-block:.85rem;padding:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem}.remote-sync[hidden],.remote-sync [hidden]{display:none!important}.remote-sync>div{flex:1 1 320px}.remote-sync h2,.remote-sync p{margin:.22rem 0}.remote-sync form{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}.remote-sync input{max-width:100%;min-width:0}.remote-sync #remote-link{width:min(100%,32rem)}
+.remote-push{flex:1 1 100%}.remote-push p:empty{display:none}

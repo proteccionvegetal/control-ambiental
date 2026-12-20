@@ -1,4 +1,9 @@
-import { PROFILES, createState, step, setSetpoint, setMode, toggleEvent } from "./engine.js";
+import { PROFILES, createState, step, setSetpoint, setMode, toggleEvent } from "./engine.js?v=door1";
+import { createRemoteSync } from "./remote-sync.js?v=door1";
+import { wirePush } from "./push-client.js?v=door1";
+let remoteSync=null, parking=null, remoteInbox=[], remoteSeen=new Set(), remoteKnown=new Set();
+const outbound=new Map();
+const isViewer=()=>!!parking;
 const config = window.AMBIENTE_CONFIG || {};
 const $ = id => document.getElementById(id);
 const hasProfile = id => Object.prototype.hasOwnProperty.call(PROFILES, id);
@@ -97,25 +102,36 @@ function initWindows(){
 const panels = new Map();
 const sharedLocally=Boolean(navigator.locks && (()=>{try {localStorage.setItem(stateKey+":test","1");localStorage.removeItem(stateKey+":test");return true;}catch{return false;}})());
 function transact(action) {
+  if (isViewer()) return;
   if (!sharedLocally) return action();
   return navigator.locks.request(stateKey,()=>{
+    if (isViewer()) return;
     restore();
     return action();
   }).catch(()=>feedback("No se pudo sincronizar el cambio. Probá de nuevo."));
 }
 
-function persist() {
+function persist(urgent=false) {
   try {
-    const data = Object.fromEntries(ids.map(id => {
-      const {state, history}=sessions[id];
-      return [id, {state:{...state,alerts:[]},history}];
-    }));
-    localStorage.setItem(stateKey, JSON.stringify({running,speed,lastTickMs,data}));
+    if (isViewer()) return;
+    remoteSync?.changed(urgent);
+    localStorage.setItem(stateKey, JSON.stringify({...simulationSnapshot(),lastTickMs}));
   } catch { /* simulation is still usable with blocked storage */ }
 }
+function simulationSnapshot() {
+  const data=Object.fromEntries(ids.map(id=>{
+    const {state,history}=sessions[id];
+    const {time,values,setpoints,mode,activeEvents,actuators,conditions,doorOpenCount}=state;
+    return [id,{state:{time,values,setpoints,mode,activeEvents,actuators,conditions,doorOpenCount},history}];
+  }));
+  return {running,speed,data};
+}
 function restore() {
+  try { applySnapshot(JSON.parse(localStorage.getItem(stateKey) || "null")); }
+  catch { /* ignore unavailable local storage */ }
+}
+function applySnapshot(saved) {
   try {
-    const saved = JSON.parse(localStorage.getItem(stateKey) || "null");
     if (!saved || !saved.data) return;
     if (typeof saved.running === "boolean") running=saved.running;
     if ([1,5,20].includes(saved.speed)) speed=saved.speed;
@@ -127,7 +143,7 @@ function restore() {
       const timeOK=t=>Number.isSafeInteger(t) && t>=0 && t<1000000000;
       const validValues=v=>v && p.metrics.every(m=>Number.isFinite(v[m.id]) && v[m.id]>=m.min && v[m.id]<=m.max);
       if (!timeOK(a.time) || !validValues(a.values)) continue;
-      let next={...original,time:a.time};
+      let next={...original,time:a.time,doorOpenCount:Number.isSafeInteger(a.doorOpenCount)&&a.doorOpenCount>=0 ? a.doorOpenCount : 0};
       next.values=Object.fromEntries(p.metrics.map(m=>[m.id,a.values[m.id]]));
       for(const c of p.controls) next=setSetpoint(next,c.id,a.setpoints?.[c.id]);
       next=setMode(next,a.mode);
@@ -165,10 +181,11 @@ function acceptAlerts(id) {
   const s = sessions[id];
   const entries = [];
   for (const alert of [...(s.state.alerts || [])].reverse()) {
-    const key = [alert.time, alert.level, alert.title, alert.description].join("\u241e");
+    const key = [alert.time, alert.level, alert.title, alert.description, alert.doorOpenCount].join("\u241e");
     if (s.delivered.has(key)) continue;
     s.delivered.add(key);
-    entries.push({ id: s.origin + ":" + ++s.seq, profile: id,
+    entries.push({ id: s.origin + "-" + ++s.seq, profile: id,
+      ...(alert.code ? {area:id,code:alert.code} : {}),
       time: Number.isInteger(alert.time) ? alert.time : s.state.time, 
       level: String(alert.level || "info").slice(0,24), title: String(alert.title || "").slice(0,150),
       description: String(alert.description || "").slice(0,400), seen: false });
@@ -183,8 +200,7 @@ try { alertsEnabled=localStorage.getItem(alertsPrefKey)==="on"; } catch {}
 const notified=new Set();
 let deliveryKnown=new Set();
 function paintAlertsPreference(message){
-  $("device-alerts").textContent=alertsEnabled?"Desactivar avisos del dispositivo":"Activar avisos del dispositivo";
-  $("device-alerts").setAttribute("aria-pressed",String(alertsEnabled));
+  $("device-alerts").setAttribute("aria-checked",String(alertsEnabled));
   $("device-test").disabled=!alertsEnabled;
   if(message) $("device-note").textContent=message;
 }
@@ -217,13 +233,14 @@ function notifyDevice(item, test=false){
 function publish(entries) {
   if (!entries.length) return false;
   storeJournal([...journal(), ...entries]);
+  queueRemoteAlerts(entries);
   entries.forEach(item=>{deliveryKnown.add(item.id);notifyDevice(item);});
   if(deliveryKnown.size>300)deliveryKnown=new Set([...deliveryKnown].slice(-150));
   $("new-announcement").textContent = entries.length === 1 ? "Nueva alerta: " + entries[0].title : entries.length + " nuevas alertas.";
   return true;
 }
 function renderAlerts() {
-  const items = journal().filter(x => ids.includes(x.profile));
+  const items = (isViewer()?remoteInbox.map(item=>({...item,seen:remoteSeen.has(item.id)})):journal()).filter(x => ids.includes(x.profile));
   const zone = $("alert-zone").value, mark = $("alert-status").value;
   $("summary-alerts").textContent = $("quick-unread").textContent = $("unread").textContent = items.filter(x => !x.seen).length;
   displayedAlerts = items.filter(a => (!hub || !zone || zone === a.profile) && (mark === "all" || (mark === "seen") === Boolean(a.seen))).reverse();
@@ -250,7 +267,8 @@ function renderAlerts() {
   }
 }
 function markSeen(alertIds) {
-  storeJournal(journal().map(item => alertIds.includes(item.id) ? { ...item, seen: true } : item));
+  if(isViewer()) alertIds.forEach(id=>remoteSeen.add(id));
+  else storeJournal(journal().map(item => alertIds.includes(item.id) ? { ...item, seen: true } : item));
   renderAlerts();
 }
 function renderStatus() {
@@ -533,14 +551,19 @@ function renderValues() {
       item.lastElementChild.textContent=on ? "● Encendido" : "○ Apagado";
     }
     view.mode.value=state.mode;
+    view.mode.disabled=isViewer();
     view.modeNote.textContent=state.mode==="histeresis" ? "Usa una banda alrededor del objetivo." : "Actúa al cruzar el límite elegido.";
     for(const c of p.controls) {
       const {input,out}=view.controls[c.id];
+      input.disabled=isViewer();
       out.textContent=fmt(state.setpoints[c.id],Number.isInteger(c.step)?0:1)+" "+c.unit;
       if(input!==document.activeElement) input.value=state.setpoints[c.id];
     }
-    for(const e of p.events) view.events[e.id].setAttribute("aria-pressed",String(state.activeEvents.includes(e.id)));
+    for(const e of p.events) {view.events[e.id].disabled=isViewer();view.events[e.id].setAttribute("aria-checked",String(state.activeEvents.includes(e.id)));}
+    view.reset.disabled=isViewer();
   }
+  for(const id of ["run","advance","speed"]) $(id).disabled=isViewer();
+  for(const button of windowButtons.values()) button.disabled=isViewer()||!sharedLocally;
   renderStatus();
   renderOverview();
   requestChart();
@@ -550,7 +573,7 @@ function setState(id,fn,message) {
   const s=sessions[id];
   s.state=fn(s.state);
   const added=publish(acceptAlerts(id));
-  persist();
+  persist(true);
   renderValues();
   if(added) renderAlerts();
   if(message) feedback(labels[id]+": "+message+(running?".":". En pausa; usá +1 min para ver la respuesta del modelo."));
@@ -608,20 +631,20 @@ function initEnvironments() {
     addSection(card,"Actuadores",outputs);
     const events=el("div",undefined,"events");
     for(const e of p.events) {
-      const button=el("button",e.label);button.type="button";button.id="event-"+id+"-"+e.id;
+      const button=el("button",e.label,"lc-switch");button.type="button";button.setAttribute("role","switch");button.setAttribute("aria-label",e.label);button.setAttribute("aria-checked","false");button.id="event-"+id+"-"+e.id;
       button.addEventListener("click",()=>transact(()=>setState(id,s=>toggleEvent(s,e.id),(sessions[id].state.activeEvents.includes(e.id)?"desactivado ":"activado ")+e.label)));
       events.append(button);view.events[e.id]=button;
     }
     addSection(card,"Escenarios",events);
     const reset=el("button","Reiniciar este ambiente","reset-env");reset.type="button";
     reset.addEventListener("click",()=>transact(()=>{
-      sessions[id]=session(id);persist();renderValues();feedback(labels[id]+": reiniciado a las 08:00.");
+      sessions[id]=session(id);persist(true);renderValues();feedback(labels[id]+": reiniciado a las 08:00.");
     }));
-    card.append(reset);
+    card.append(reset);view.reset=reset;
     panels.set(id,view);$("environment-grid").append(card);
   });
 }
-function advance(ticks) {
+function advance(ticks,urgent=false) {
   const added = [];
   for (const id of ids) {
     const s=sessions[id];
@@ -632,9 +655,10 @@ function advance(ticks) {
     }
     added.push(...acceptAlerts(id));
   }
-  persist();
+  const published=publish(added);
+  persist(urgent);
   renderValues();
-  if (publish(added)) renderAlerts();
+  if (published) renderAlerts();
 }
 document.title = title; $("brand").textContent = title;
 $("alert-zone").hidden = false;
@@ -643,24 +667,26 @@ for(const id of ids) $("alert-zone").add(new Option(labels[id],id));
 $("alert-scope").textContent="Alertas ficticias de los ambientes de este panel.";
 $("speed").value=String(speed);
 $("run").addEventListener("click",()=>transact(()=>{
-  running=!running;lastTickMs=Date.now();persist();renderValues();
+  running=!running;lastTickMs=Date.now();persist(true);renderValues();
   feedback(running?"Avance automático reanudado en todos los ambientes.":"Todos los ambientes en pausa. Podés cambiar ajustes o avanzar un minuto a mano.");
 }));
-$("advance").addEventListener("click",()=>transact(()=>{lastTickMs=Date.now();advance(1);feedback("Avanzó un minuto en todos los ambientes.");}));
+$("advance").addEventListener("click",()=>transact(()=>{lastTickMs=Date.now();advance(1,true);feedback("Avanzó un minuto en todos los ambientes.");}));
 $("speed").addEventListener("change",e=>{const value=Number(e.target.value);transact(()=>{
-  speed=value;persist();renderValues();
+  speed=value;persist(true);renderValues();
   feedback("Velocidad ×"+speed+(running?".":". Se aplica al reanudar."));
 });});
 $("alert-status").addEventListener("change",renderAlerts);
 $("alert-zone").addEventListener("change",renderAlerts);
 $("ack-all").addEventListener("click",()=>markSeen(displayedAlerts.map(item=>item.id)));
 addEventListener("storage",e=>{
-  if(sharedLocally && e.key===stateKey){restore();renderValues();}
+  if(sharedLocally && e.key===stateKey && !isViewer()){restore();renderValues();remoteSync?.changed();}
   if(e.key===alertsPrefKey){alertsEnabled=e.newValue==="on";paintAlertsPreference();}
-  if(e.key===journalKey || e.key===null) {
+  if(!isViewer() && (e.key===journalKey || e.key===null)) {
     localJournal.splice(0);
     const items=journal().filter(x=>ids.includes(x.profile));
-    for(const item of items) if(!deliveryKnown.has(item.id)&&!item.seen) notifyDevice(item);
+    const fresh=items.filter(item=>!deliveryKnown.has(item.id));
+    queueRemoteAlerts(fresh);
+    for(const item of fresh) if(!item.seen) notifyDevice(item);
     deliveryKnown=new Set(items.map(item=>item.id));renderAlerts();
   }
 });
@@ -715,10 +741,92 @@ initEnvironments(); initCharts(); initCameras(); initWindows(); initProfile(); i
 $("sync-scope").textContent=sharedLocally ? "Sincronizado en este perfil del navegador" : "Solo esta ventana";
 let tickQueued=false;
 setInterval(()=>{
-  if(tickQueued || !running) return;
+  if(tickQueued || !running || isViewer()) return;
   tickQueued=true;
   Promise.resolve(transact(()=>{
     const now=Date.now();
     if(running && now-lastTickMs>=1000){lastTickMs=now;advance(speed);}
   })).finally(()=>{tickQueued=false;});
 },220);
+
+
+function queueRemoteAlerts(entries) {
+  if(!remoteSync?.owner || isViewer()) return;
+  for(const {id,profile,time,level,title,description,area,code} of entries) outbound.set(id,{id,profile,time,level,title,description,...(code?{area,code}:{})});
+  while(outbound.size>120)outbound.delete(outbound.keys().next().value);
+  remoteSync.changed(entries.some(item=>item.code==="door_open" || item.code==="corte"));
+}
+function initRemote() {
+  const section=$("remote-sync"), form=$("remote-form"), setup=$("remote-setup"), link=$("remote-link");
+  if(!section || !hub || panelWindow)return;
+  section.hidden=false;
+  const clearLink=()=>{link.value="";link.hidden=true;};
+  let pushRole="local";
+  const push=wirePush({
+    remote:()=>remoteSync,
+    button:$("push-toggle"),description:$("push-description"),warn:text=>{$("push-result").textContent=text;}
+  });
+  remoteSync=createRemoteSync({
+    paint({role,text,configured,canShare}) {
+      $("remote-status").textContent=text;
+      form.hidden=!configured || role!=="local";
+      $("remote-copy").hidden=!canShare;
+      $("remote-stop").hidden=role==="local";
+      if(role!=="owner")clearLink();
+      pushRole=role;push.refresh(role);
+    },
+    enter(){
+      parking=structuredClone({...simulationSnapshot(), lastTickMs});
+      for(const [key,popup] of detached) { popup.close(); setDetached(key,null); }
+      renderValues();
+      renderAlerts();
+    },
+    leave(){
+      const original=parking;
+      parking=null;
+      applySnapshot(original);
+      restore();
+      lastTickMs=Date.now();
+      remoteInbox=[];remoteSeen=new Set();remoteKnown=new Set();
+      renderValues();renderAlerts();
+    },
+    receive(packet,hadBaseline) {
+      if(!packet.snapshot.data || !ids.every(id=>packet.snapshot.data[id]?.state))return false;
+      applySnapshot(packet.snapshot);
+      const valid=(Array.isArray(packet.alerts)?packet.alerts:[]).slice(-120).filter(item=>
+        item && ids.includes(item.profile) && typeof item.id==="string" && item.id.length<=120 &&
+        Number.isSafeInteger(item.time) && item.time>=0 && typeof item.level==="string" &&
+        typeof item.title==="string" && typeof item.description==="string");
+      const fresh=valid.filter(item=>!remoteKnown.has(item.id));
+      fresh.forEach(item=>remoteKnown.add(item.id));
+      if(remoteKnown.size>500)remoteKnown=new Set([...remoteKnown].slice(-250));
+      remoteInbox=valid;
+      renderValues();renderAlerts();
+      if(hadBaseline && fresh.length){
+        for(const item of fresh)notifyDevice(item);
+        $("new-announcement").textContent=fresh.length===1?"Nueva alerta: "+fresh[0].title:fresh.length+" nuevas alertas.";
+      }
+    },
+    payload:()=>({snapshot:simulationSnapshot(),alerts:[...outbound.values()]})
+  });
+  push.refresh(pushRole);
+  form.addEventListener("submit",e=>{
+    e.preventDefault();
+    const secret=setup.value;setup.value="";
+    remoteSync.activate(secret);
+  });
+  $("remote-stop").addEventListener("click",async()=>{
+    $("remote-stop").disabled=true;
+    try {
+      if(pushRole==="viewer" && !await push.disable())return;
+      outbound.clear();remoteSync.stop();
+    } finally { $("remote-stop").disabled=false; }
+  });
+  $("remote-copy").addEventListener("click",async()=>{
+    const url=remoteSync.share();
+    if(!url)return;
+    try { await navigator.clipboard.writeText(url);$("remote-detail").textContent="Enlace privado copiado. Abrilo en el celular."; }
+    catch {link.value=url;link.hidden=false;link.select();$("remote-detail").textContent="Copiá este enlace privado y abrilo en el celular.";}
+  });
+}
+initRemote();
