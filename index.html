@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="./switch-controls.css?v=1">
 <link rel="stylesheet" href="./setpoint-dial.css?v=2">
 <link rel="stylesheet" href="./alert-notice.css?v=1">
+<link rel="stylesheet" href="./circuit.css?v=1">
 </head>
 <body>
 <dialog id="lc-intro" class="lcb-intro" aria-labelledby="lc-intro-title">
@@ -33,7 +34,7 @@
 </dialog>
 <a class="skip" href="#contenido">Ir al contenido</a>
 <header class="top"><div class="brand"><img src="./assets/lc-graphite-icon.svg" alt="" width="44" height="44"><div><strong id="brand">Lemar Control</strong><small>SIMULACIÓN · LEMARSCIENCE</small></div></div><div class="top-actions"><a class="alert-jump" href="#bandeja">Avisos <span id="quick-unread" class="badge" aria-label="no revisados">0</span></a><a href="./documentacion.html">Guía</a><button id="install" class="install-action" type="button" aria-controls="install-help">Instalar app</button><button class="top-profile" type="button" data-open-profile aria-controls="profile-dialog" aria-label="Abrir mi perfil"><span class="avatar"><img alt="" data-profile-photo hidden><span data-profile-initials>LC</span></span><span class="top-profile-name" data-profile-name>Operador local</span></button></div></header>
-<div class="workspace"><aside class="sidebar" aria-label="Barra lateral"><div class="sidebar-caption">CENTRO AMBIENTAL</div><nav class="rail" aria-label="Secciones"><a href="#resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8v9H3zM9 20v-6h6v6"/></svg><span>Inicio</span></a><a href="#ambientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="15" width="18" height="5" rx="1"/></svg><span>Ambientes</span></a><a href="#curvas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M6 15l4-5 4 2 6-7"/><circle cx="20" cy="5" r="1"/></svg><span>Curvas</span></a><a href="#camaras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></svg><span>Cámaras</span></a><a href="#bandeja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16h14l-2-3V9a5 5 0 0 0-10 0v4zM10 20h4"/></svg><span>Alertas</span></a><a href="#windows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M9 21h6m-3-4v4"/></svg><span>Monitores</span></a></nav><div class="sidebar-note"><span class="eye-dot"></span><strong>Modo simulación</strong><small>Sin equipos conectados</small></div><button type="button" class="sidebar-profile" data-open-profile><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span>Mi perfil</span></button></aside><main id="contenido">
+<div class="workspace"><aside class="sidebar" aria-label="Barra lateral"><div class="sidebar-caption">CENTRO AMBIENTAL</div><nav class="rail" aria-label="Secciones"><a href="#resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8v9H3zM9 20v-6h6v6"/></svg><span>Inicio</span></a><a href="#ambientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="15" width="18" height="5" rx="1"/></svg><span>Ambientes</span></a><a href="#curvas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M6 15l4-5 4 2 6-7"/><circle cx="20" cy="5" r="1"/></svg><span>Curvas</span></a><a href="#camaras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></svg><span>Cámaras</span></a><a href="#circuito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="9" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M8 5.5h4v13H8m4-7h4"/></svg><span>Circuito</span></a><a href="#bandeja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16h14l-2-3V9a5 5 0 0 0-10 0v4zM10 20h4"/></svg><span>Alertas</span></a><a href="#windows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M9 21h6m-3-4v4"/></svg><span>Monitores</span></a></nav><div class="sidebar-note"><span class="eye-dot"></span><strong>Modo simulación</strong><small>Sin equipos conectados</small></div><button type="button" class="sidebar-profile" data-open-profile><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span>Mi perfil</span></button></aside><main id="contenido">
 <div class="notice"><strong>Modo simulación</strong><span>Lecturas ficticias. No controla equipos reales. El envío de avisos a otro dispositivo es opcional.</span></div>
 
 <section id="remote-sync" class="panel remote-sync" aria-labelledby="remote-title" hidden>
@@ -65,6 +66,27 @@
 <div id="window-header" class="window-header" hidden><div><span class="eyebrow">VENTANA DE MONITOR</span><h1 id="window-title"></h1></div><a href="./" id="window-back">Volver al tablero</a><button type="button" id="window-close">Cerrar esta ventana</button></div>
 <details id="windows" class="windows"><summary>Monitores <span class="eyebrow">VENTANAS SEPARADAS</span></summary><p class="muted">Separá un panel y arrastrá su ventana a otra pantalla. Cerrala o elegí «Reintegrar» para devolver ese panel al tablero.</p><div class="window-buttons" id="window-buttons"></div><p id="window-status" class="muted" role="status"></p></details>
 <section id="ambientes" aria-labelledby="env-title"><span class="eyebrow">OPERACIÓN</span><h2 id="env-title">Ambientes</h2><div id="environment-grid"></div></section>
+<section id="circuito" class="panel lc-circuit" aria-labelledby="lc-circuit-title">
+  <header class="section-top lc-circuit-header"><div><span class="eyebrow">ESQUEMA FUNCIONAL · SIMULACIÓN</span><h2 id="lc-circuit-title">Circuito y componentes</h2></div></header>
+  <p class="muted">Seguí cada señal desde su lectura hasta la salida. Los estados cambian con la simulación; no hay equipos físicos conectados.</p>
+  <div class="lc-circuit-tabs" role="tablist" aria-label="Circuito e informe">
+    <button type="button" role="tab" aria-selected="true" aria-controls="lc-circuit-live" id="lc-circuit-tab-live">Circuito en vivo</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="lc-circuit-report" id="lc-circuit-tab-report" tabindex="-1">Informe técnico</button>
+  </div>
+  <div id="lc-circuit-live" role="tabpanel" aria-labelledby="lc-circuit-tab-live">
+    <div class="lc-circuit-filters">
+      <label>Ambiente <select id="lc-circuit-area"></select></label>
+      <label>Señal para seguir <select id="lc-circuit-signal"></select></label>
+    </div>
+    <div id="lc-circuit-flow" class="lc-circuit-flow"></div>
+    <div id="lc-circuit-live-rules"></div>
+    <p class="muted lc-circuit-note">El estado de la salida refleja el último cálculo del motor. Si pausaste la simulación, avanzá un minuto para recalcularla; un corte simulado apaga las salidas en el siguiente paso.</p>
+  </div>
+  <div id="lc-circuit-report" role="tabpanel" aria-labelledby="lc-circuit-tab-report" hidden>
+    <div class="lc-circuit-tools"><button id="lc-circuit-print" type="button">Imprimir / guardar PDF</button><button id="lc-circuit-download" type="button">Descargar datos JSON</button></div>
+    <div id="lc-circuit-report-body"></div>
+  </div>
+</section>
 <div class="layout">
 <section class="panel trend" id="curvas" aria-labelledby="trend-title"><div class="section-top"><div><span class="eyebrow">TELEMETRÍA</span><h2 id="trend-title">Todas las curvas</h2></div><a href="#camaras">Ir a cámaras</a></div><p id="chart-note" class="muted">Hasta 90 minutos simulados. Cada variable conserva su propia escala y unidad.</p><div id="chart"></div></section>
 <section class="panel camera-panel" id="camaras" aria-labelledby="camera-title"><div class="section-top"><div><span class="eyebrow">VISTA REMOTA · DEMO</span><h2 id="camera-title">Cámaras</h2></div></div><p class="muted">Vistas ilustradas. No son video en vivo: no hay cámaras conectadas ni grabación.</p><div id="camera-grid" class="camera-grid"></div></section>
@@ -75,6 +97,6 @@
 <script src="./config.js?v=lc1"></script>
 <script src="./brand-intro.js?v=neon2" defer></script>
 <script src="./sync-origin.js?v=door1"></script>
-<script type="module" src="./control-app.js?v=control2"></script>
+<script type="module" src="./control-app.js?v=circuit1"></script>
 </body>
 </html>

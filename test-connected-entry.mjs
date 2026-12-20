@@ -55,6 +55,22 @@ try {
   await ev("document.querySelector('#lc-skip').click()");
   assert.equal(await ev("document.querySelector('#lc-intro').open"),false);
   await until("document.querySelectorAll('.environment').length===3");
+  await until("document.querySelectorAll('#lc-circuit-flow .lc-circuit-stage').length===4");
+  assert.match(await ev("document.querySelector('#lc-circuit-flow').innerText"),/Calefacción/);
+  assert.equal(await ev("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+  await ev(`(() => {
+    const area=document.querySelector("#lc-circuit-area");
+    area.value="oficina";area.dispatchEvent(new Event("change"));
+    const signal=document.querySelector("#lc-circuit-signal");
+    signal.value="consumo";signal.dispatchEvent(new Event("change"));
+  })()`);
+  assert.match(await ev("document.querySelector('#lc-circuit-flow').innerText"),/Sin mando directo/);
+  await ev("document.querySelector('#lc-circuit-tab-report').click()");
+  assert.equal(await ev("document.querySelector('#lc-circuit-live').hidden"),true);
+  assert.match(await ev("document.querySelector('#lc-circuit-report-body').innerText"),/No es un plano de cableado/);
+  assert.ok(await ev("document.querySelectorAll('#lc-circuit-report table').length")>=10);
+  await ev("document.querySelector('#lc-circuit-tab-live').click()");
+
   for(const width of [393,1440]) {
     await cmd("Emulation.setDeviceMetricsOverride",{width,height:852,deviceScaleFactor:1,mobile:width<600});
     assert.equal(await ev("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);

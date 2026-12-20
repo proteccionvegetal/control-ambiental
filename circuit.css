@@ -1,0 +1,44 @@
+
+.lc-circuit{margin-block:1rem;scroll-margin-top:5.5rem;min-width:0}
+.lc-circuit .lc-circuit-tabs,.lc-circuit .lc-circuit-tools,.lc-circuit .lc-circuit-filters{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0}
+.lc-circuit .lc-circuit-filters label{font-size:.86rem;display:grid;gap:.3rem;min-width:min(11rem,100%)}
+.lc-circuit button[aria-selected="true"]{color:#ffcbab;border-color:#ed8f5f;background:#392a25}
+.lc-circuit [role="tabpanel"][hidden]{display:none}
+.lc-circuit-flow{display:grid;grid-template-columns:minmax(0,1fr) 1.3rem minmax(0,1.04fr) 1.3rem minmax(0,1fr) 1.3rem minmax(0,1fr);align-items:stretch;gap:.28rem;margin:1rem 0}
+.lc-circuit-stage{padding:.70rem;border:1px solid #493a3b;border-radius:.66rem;background:#201d20;min-width:0}
+.lc-circuit-stage h4{margin:.13rem 0;font-size:.94rem;color:#ffe4d5}
+.lc-circuit-stage p{min-height:2.15em;margin:.27rem 0 .54rem;font-size:.75rem}
+.lc-circuit-stage ul{padding:0;margin:0;list-style:none;display:grid;gap:.37rem}
+.lc-circuit-item{padding:.34rem .47rem;border:1px solid #383033;border-radius:.40rem;background:#171619;display:grid;gap:.12rem;overflow-wrap:anywhere}
+.lc-circuit-item strong{font-size:.78rem;color:#eee4df}
+.lc-circuit-item span{font-size:.73rem;color:#cfc0ba}
+.lc-circuit-item[data-level="on"]{border-color:#bf7146}.lc-circuit-item[data-level="on"] span{color:#ffc8a5}
+.lc-circuit-item[data-level="signal"]{border-left-color:#ee8e56}
+.lc-circuit-arrow{align-self:center;text-align:center;color:#f8a977;font-size:1.3rem;line-height:1}
+@keyframes lc-circuit-signal{from{opacity:.45;text-shadow:none}to{opacity:1;text-shadow:0 0 .55rem #ff8847}}
+.lc-circuit-flow[data-running="true"] .lc-circuit-arrow{animation:lc-circuit-signal 1.25s ease-in-out alternate infinite}
+.lc-circuit-flow[data-running="true"] .lc-circuit-arrow:nth-child(4){animation-delay:.24s}
+.lc-circuit-flow[data-running="true"] .lc-circuit-arrow:nth-child(6){animation-delay:.48s}
+.lc-circuit-table-wrap{overflow-x:auto;margin:.75rem 0 1.1rem;max-width:100%}
+.lc-circuit table{width:100%;min-width:29rem;border-collapse:collapse;font-size:.84rem}
+.lc-circuit th,.lc-circuit td{padding:.46rem .52rem;border-bottom:1px solid #443b3b;text-align:left;vertical-align:top}
+.lc-circuit caption{text-align:left;color:#ffcfb4;font-weight:700;margin-bottom:.45rem}
+.lc-circuit thead th{color:#eedcd2;background:#2a2426}.lc-circuit tbody th{color:#f1e1d8}
+.lc-circuit-note{font-size:.84rem;margin-top:.65rem}
+@media(max-width:1020px){.lc-circuit-flow{grid-template-columns:1fr}.lc-circuit-arrow{transform:rotate(90deg);justify-self:center}.lc-circuit-stage p{min-height:auto}}
+@media(max-width:480px){.lc-circuit .lc-circuit-filters label{min-width:0;flex:1 1 138px}}
+@media(prefers-reduced-motion:reduce){.lc-circuit-flow[data-running="true"] .lc-circuit-arrow{animation:none}}
+@media print{
+  body.lc-print-circuit{display:block!important;background:#fff!important;color:#111!important}
+  body.lc-print-circuit > :not(.workspace),body.lc-print-circuit .workspace > :not(main),body.lc-print-circuit main > :not(#circuito){display:none!important}
+  body.lc-print-circuit .workspace,body.lc-print-circuit #contenido,body.lc-print-circuit #circuito,body.lc-print-circuit #lc-circuit-report{display:block!important;position:static!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;border:0!important;box-shadow:none!important;color:#111!important}
+  body.lc-print-circuit #circuito > :not(#lc-circuit-report),body.lc-print-circuit .lc-circuit-tools{display:none!important}
+  body.lc-print-circuit #lc-circuit-report *{color:#111!important;background:#fff!important}
+  body.lc-print-circuit .lc-circuit-table-wrap{overflow:visible!important}
+  body.lc-print-circuit table{min-width:0!important;font-size:9pt!important}
+  body.lc-print-circuit thead{display:table-header-group}
+  body.lc-print-circuit tr{break-inside:avoid}
+}
+
+body[data-panel]:not([data-panel="circuito"]) #circuito{display:none}
+@media(max-width:720px){.rail{grid-template-columns:repeat(6,minmax(0,1fr))}.rail a{font-size:.67rem}}

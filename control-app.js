@@ -1,7 +1,9 @@
 import { DIAL_START, DIAL_SWEEP, dialValue } from "./setpoint-dial.js?v=1";
 import { PROFILES, createState, step, setSetpoint, setMode, toggleEvent } from "./engine.js?v=door1";
+import { initCircuit } from "./circuit-ui.js?v=1";
 import { createRemoteSync } from "./remote-sync.js?v=control2";
 import { wirePush,androidChrome } from "./push-client.js?v=diag1";
+let circuitView=null;
 let remoteSync=null, parking=null, remoteInbox=[], remoteSeen=new Set(), remoteKnown=new Set();
 let commandAcks=[];
 const isBlocked=()=>isViewer()&&!remoteSync?.canControl;
@@ -41,11 +43,11 @@ let running = true, speed = 1, lastTickMs=Date.now();
 const stateKey = "lemar:ambiental:panel-unificado:v1";
 const windowTitles=Object.freeze({
   ambientes:"Ambientes", invernadero:"Invernadero 1", camara:"Cámara controlada",
-  oficina:"Oficina", curvas:"Curvas", camaras:"Cámaras", alertas:"Alertas"
+  oficina:"Oficina", curvas:"Curvas", camaras:"Cámaras", circuito:"Circuito", alertas:"Alertas"
 });
 const windowSections=Object.freeze({
   ambientes:"ambientes",invernadero:"ambiente-invernadero",camara:"ambiente-camara",
-  oficina:"ambiente-oficina",curvas:"curvas",camaras:"camaras",alertas:"bandeja"
+  oficina:"ambiente-oficina",curvas:"curvas",camaras:"camaras",circuito:"circuito",alertas:"bandeja"
 });
 const requestedPanel=new URL(location.href).searchParams.get("panel");
 const panelWindow=Object.hasOwn(windowTitles,requestedPanel) ? requestedPanel : null;
@@ -566,6 +568,7 @@ function requestChart() {
   requestAnimationFrame(() => { chartNeedsFrame = false; renderChart(); });
 }
 function renderValues() {
+  circuitView?.update();
   for (const id of ids) {
     const state=sessions[id].state, p=PROFILES[id], view=panels.get(id);
     view.clock.textContent=clock(state.time);
@@ -825,6 +828,9 @@ $("install").addEventListener("click",async()=>{
 paintInstall();
 if(!panelWindow&&new URL(location.href).searchParams.get("instalar")==="1")showInstallHelp();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(()=>{});
+circuitView=initCircuit({root:$("circuito"),ids,profiles:PROFILES,labels,clock,getState:id=>sessions[id].state,
+  getRunning:()=>running,
+  getSource:()=>isViewer()?($("remote-status").textContent||"Esperando la PC"):remoteSync?.owner?($("remote-status").textContent||"Simulación de esta PC"):"Simulación en este navegador"});
 initEnvironments(); initCharts(); initCameras(); initWindows(); initProfile(); initOverview(); initVisualEffects(); renderValues(); renderAlerts();
 $("sync-scope").textContent=sharedLocally ? "Sincronizado en este perfil del navegador" : "Solo esta ventana";
 let tickQueued=false;
@@ -893,6 +899,7 @@ function initRemote() {
     commandFeedback:text=>{$("remote-control-status").hidden=false;$("remote-control-status").textContent=text;feedback(text);},
     paint({role,text,roomLabel,configured,canShare,controlLinkActive,canControl}) {
       $("remote-status").textContent=text;
+      circuitView?.update();
       $("remote-room").hidden=!roomLabel;
       $("remote-room").textContent=roomLabel?"Vínculo "+roomLabel+(role==="viewer"?" · Estado de la PC":" · Esta PC comparte los cambios"):"";
       form.hidden=!configured || role!=="local";
