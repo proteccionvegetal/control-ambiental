@@ -230,3 +230,26 @@ body[data-panel] .workspace{display:block}body[data-panel] .sidebar,body[data-pa
 .install-manual{padding-left:1.15rem;margin:.8rem 0;font-size:.87rem;color:var(--muted)}.install-manual li{margin:.5rem 0}.install-manual strong{color:var(--text)}
 @media(max-width:500px){.top-actions>a[href="./documentacion.html"]{display:none}.install-action{font-size:.76rem;min-height:39px}.top-profile{min-height:39px;padding:.24rem}.top .brand small{display:none}}
 @media(max-width:345px){.top{padding-inline:.68rem}.brand img{width:35px;height:35px}.brand{gap:.3rem}.top-actions .alert-jump{font-size:.72rem}.install-action{padding:.27rem .35rem;font-size:.7rem}.top-profile .avatar{width:24px;height:24px}}
+
+
+/* Lemar Control entrance, isolated from the control panel. */
+#lc-intro{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:clamp(1.125rem,4vw,3rem);box-sizing:border-box;border:0;border-radius:0;color:#defff0;background:radial-gradient(ellipse at 50% 37%,#15342c 0%,#0a1b17 43%,#060e0d 80%);overflow:auto}
+#lc-intro[open]{display:grid;place-items:center}
+#lc-intro::backdrop{background:#060e0d}
+.lc-intro-inner{width:min(100%,34rem);display:grid;text-align:center;justify-items:center;gap:.35rem}
+.lc-intro-inner .lc-kicker,.lc-intro-inner .lc-subtitle{font-size:clamp(.58rem,1.9vw,.74rem);font-weight:700;letter-spacing:.23em;color:#9dcabb;margin:0}
+.lc-kicker span{display:inline-block;width:.43rem;height:.43rem;margin-right:.6rem;vertical-align:.08em;border-radius:100%;background:#84ecbd;box-shadow:0 0 .75rem #60f5c6}
+.lc-logo{width:min(57vw, 32dvh, 13.5rem);height:auto;overflow:visible;display:block;margin:.35rem 0 -.35rem;filter:drop-shadow(0 0 .7rem #32cfab44)}
+.lc-grid{fill:none;stroke:#90ffe0;stroke-width:1;opacity:.09}.lc-track{fill:none;stroke:#51d7b4;stroke-width:1.6;opacity:.35}.lc-c,.lc-l,.lc-signal{fill:none;stroke-linecap:round;stroke-linejoin:round}.lc-l{stroke:#d2ffed;stroke-width:8}.lc-c{stroke:url(#lc-jade);stroke-width:8}.lc-signal{stroke:#64f7cf;stroke-width:2.5}.lc-dot{fill:#a5ffdf}
+.lc-logo .lc-c,.lc-logo .lc-l,.lc-logo .lc-signal{stroke-dasharray:200;animation:lc-draw .64s cubic-bezier(.25,.7,.25,1) both}
+.lc-logo .lc-c{animation-delay:.15s}.lc-logo .lc-signal{animation-delay:.46s}.lc-logo .lc-dot{animation:lc-blip .9s .63s both;transform-box:fill-box;transform-origin:center}
+#lc-intro-title{margin:0;line-height:.98;letter-spacing:-.055em;font-size:clamp(2rem,10vw,4.5rem);font-weight:780;animation:lc-in .55s .24s both}
+#lc-intro-title span{color:#76edc0}
+.lc-subtitle{margin-top:.55rem!important;animation:lc-in .45s .4s both}
+#lc-skip{min-height:44px;margin-top:.8rem;padding:.5rem .9rem;border:1px solid #426958;border-radius:.2rem;background:#10251e;color:#d9f9ec;font-size:.78rem;box-shadow:none}
+#lc-skip:hover,#lc-skip:focus-visible{border-color:#71ebc0;outline:2px solid #71ebc0;outline-offset:3px}
+#lc-skip span{margin-left:.24rem;color:#87eac4}
+@keyframes lc-draw{from{stroke-dashoffset:200;opacity:0}15%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
+@keyframes lc-blip{0%{transform:scale(.35);opacity:0}40%{transform:scale(1.75);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes lc-in{from{opacity:0;transform:translateY(.45rem)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#lc-intro *,#lc-intro *::before,#lc-intro *::after{animation:none!important}}

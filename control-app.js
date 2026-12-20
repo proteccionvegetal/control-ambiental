@@ -8,7 +8,7 @@ if (config.profile != null && !hasProfile(config.profile)) {
 }
 const ids = config.profile == null ? Object.keys(PROFILES) : [config.profile];
 const hub = ids.length > 1;
-const title = config.title || "Control Ambiental";
+const title = config.title || "Lemar Control";
 const journalKey = "lemar:ambiental:alertas-demo:v1";
 const journalLimit = 120;
 const localJournal = [];
@@ -53,7 +53,7 @@ function initWindows(){
   if(panelWindow) {
     document.body.dataset.panel=panelWindow;
     $("window-header").hidden=false; $("window-title").textContent=windowTitles[panelWindow];
-    document.title=windowTitles[panelWindow]+" · Control Ambiental";
+    document.title=windowTitles[panelWindow]+" · Lemar Control";
     $("window-close").hidden=!window.opener;
     $("window-close").addEventListener("click",()=>window.close());
     $("window-back").addEventListener("click",e=>{
@@ -209,8 +209,8 @@ function notifyDevice(item, test=false){
   }
   if("Notification" in window && Notification.permission==="granted" && navigator.serviceWorker){
     navigator.serviceWorker.getRegistration("./").then(reg=>reg?.showNotification(
-      test?"Control Ambiental · prueba":"Control Ambiental · "+labels[item.profile],
-      {body:item.title,tag:"control-ambiental-"+item.id,icon:"./assets/icon-192.png",vibrate:[140,90,180]}
+      test?"Lemar Control · prueba":"Lemar Control · "+labels[item.profile],
+      {body:item.title,tag:"control-ambiental-"+item.id,icon:"./assets/lemar-control-192.png",vibrate:[140,90,180]}
     )).catch(()=>{});
   }
 }
@@ -690,7 +690,7 @@ function paintInstall(){
 }
 function showInstallHelp(){
   const installed=installedMode.matches||navigator.standalone||installedInThisWindow;
-  $("install-title").textContent=installed?"Control Ambiental ya está instalada":"Instalar Control Ambiental";
+  $("install-title").textContent=installed?"Lemar Control ya está instalado":"Instalar Lemar Control";
   $("install-note").textContent=installed
     ?"Ya podés abrirla desde el menú Inicio o desde la pantalla de inicio del teléfono."
     :"Si el navegador no abre la instalación automáticamente, usá su menú:";
@@ -722,4 +722,3 @@ setInterval(()=>{
     if(running && now-lastTickMs>=1000){lastTickMs=now;advance(speed);}
   })).finally(()=>{tickQueued=false;});
 },220);
-

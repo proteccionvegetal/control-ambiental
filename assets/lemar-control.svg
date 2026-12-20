@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><defs><linearGradient id="lc-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#15342e"/><stop offset="1" stop-color="#091613"/></linearGradient></defs><defs><linearGradient id="lc-jade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d2ffed"/><stop offset=".45" stop-color="#70ecc4"/><stop offset="1" stop-color="#19a982"/></linearGradient></defs><rect x="0" y="0" width="192" height="192" rx="34" fill="url(#lc-bg)"/><style>.lc-grid{fill:none;stroke:#90ffe0;stroke-width:1;opacity:.09}.lc-track{fill:none;stroke:#51d7b4;stroke-width:1.6;opacity:.35}.lc-c,.lc-l,.lc-signal{fill:none;stroke-linecap:round;stroke-linejoin:round}.lc-l{stroke:#d2ffed;stroke-width:8}.lc-c{stroke:url(#lc-jade);stroke-width:8}.lc-signal{stroke:#64f7cf;stroke-width:2.5}.lc-dot{fill:#a5ffdf}</style><path class="lc-grid" d="M26 66H166M26 96H166M26 126H166M66 27V165M96 27V165M126 27V165"/>
+<path class="lc-track" d="M41 53H151L163 65V127L151 139H41L29 127V65Z"/>
+<path class="lc-c" d="M139 77C129 62 108 59 94 69C79 79 78 101 91 113C104 126 127 125 139 109"/>
+<path class="lc-l" d="M62 66V112H90"/>
+<path class="lc-signal" d="M108 98H116L121 87L127 104L132 94H146"/>
+<circle class="lc-dot" cx="146" cy="94" r="3"/></svg>

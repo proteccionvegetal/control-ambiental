@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Control Ambiental",
-  "short_name": "Control Ambiental",
+  "name": "Lemar Control",
+  "short_name": "Lemar Control",
   "description": "Aplicación web de los tres simuladores y su bandeja central de alertas.",
   "lang": "es-AR",
   "start_url": "./",
@@ -11,19 +11,19 @@
   "theme_color": "#0c181d",
   "icons": [
     {
-      "src": "./assets/icon.svg",
+      "src": "./assets/lemar-control.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "./assets/icon-192.png",
+      "src": "./assets/lemar-control-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./assets/icon-512.png",
+      "src": "./assets/lemar-control-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
