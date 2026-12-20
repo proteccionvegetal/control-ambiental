@@ -1,6 +1,6 @@
 'use strict';
-const CACHE = 'control-ambiental-v9:' + self.registration.scope;
-const ASSETS = ['./','./index.html','./control-app.css?v=lc1','./control-app.js?v=lc1','./engine.js','./brand-intro.js','./config.js?v=lc1','./guide.js','./manifest.webmanifest?v=lc1','./documentacion.html','./assets/lemar-control.svg','./assets/lemar-control-192.png','./assets/lemar-control-512.png'];
+const CACHE = 'control-ambiental-v11:' + self.registration.scope;
+const ASSETS = ['./','./index.html','./lc-neon-brand.css?v=1','./assets/lc-neon-m.svg','./assets/lc-neon-wordmark.svg','./control-app.css?v=lc1','./dashboard-matte.css?v=2','./control-app.js?v=lc-neon1','./engine.js','./brand-intro.js?v=neon1','./config.js?v=lc1','./guide.js','./manifest.webmanifest?v=lc-neon1','./documentacion.html','./assets/lc-graphite-icon.svg','./assets/lc-graphite-192.png','./assets/lc-graphite-512.png'];
 const URLS = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('control-ambiental-v') && key.endsWith(':' + self.registration.scope) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));

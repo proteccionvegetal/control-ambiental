@@ -1,0 +1,55 @@
+/* Lemar Control: identity only. Dashboard styles retain their independent scope. */
+#lc-intro.lcb-intro{
+  --lcb-fire:#ff9459;
+  background:radial-gradient(ellipse 45% 37% at 50% 40%,#22130e 0%,#100c0b 46%,#070708 100%);
+  color:#edecef;
+}
+#lc-intro.lcb-intro::backdrop{background:#070708}
+.lcb-intro .lcb-intro-stack{width:min(100%,52rem);gap:.12rem;isolation:isolate}
+.lcb-intro .lc-kicker,.lcb-intro .lc-subtitle{color:#cbb6ad;letter-spacing:.26em}
+.lcb-intro .lc-kicker b,.lcb-intro #lc-skip span{color:var(--lcb-fire)}
+.lcb-intro .lc-kicker span{background:#ff9459;box-shadow:0 0 .75rem #fe721e}
+.lcb-intro .lcb-intro-symbol{width:min(54vw,37dvh,20rem);height:auto;margin-block:.45rem -.7rem;animation:lcb-materialize .66s .12s both}
+.lcb-intro #lc-intro-title{max-width:100%;animation:none}
+.lcb-intro-word{display:block;width:min(81vw,48rem);height:auto;animation:lcb-word-enter .76s .3s cubic-bezier(.21,.66,.34,1) both;filter:drop-shadow(0 .6rem 1rem #0009)}
+.lcb-intro #lc-skip{border-color:#844a30;background:#180f0c;color:#fbefe8}
+.lcb-intro #lc-skip:hover,.lcb-intro #lc-skip:focus-visible{border-color:var(--lcb-fire);outline-color:var(--lcb-fire)}
+.lcb-hero .lcb-hero-platform{position:absolute;inset:0 0 .65rem;display:grid;place-items:center;perspective:630px;pointer-events:none}
+.lcb-hero .lcb-hero-symbol{width:min(95%,18.25rem);max-height:100%;height:auto;object-fit:contain;transform-origin:50% 47%;animation:lcb-float 7.8s ease-in-out infinite;filter:drop-shadow(0 8px 13px #10080693)}
+.lcb-hero>span b{color:#ff9459}
+@keyframes lcb-materialize{from{opacity:0;transform:scale(.89) translateY(.55rem);filter:brightness(.6)}to{opacity:1;transform:none;filter:none}}
+@keyframes lcb-word-enter{from{opacity:0;clip-path:inset(0 50% 0 50%);transform:scale(.99)}to{opacity:1;clip-path:inset(0);transform:none}}
+@keyframes lcb-float{
+  0%,100%{transform:translateY(1px) rotateY(-8deg) rotateX(2deg)}
+  50%{transform:translateY(-5px) rotateY(8deg) rotateX(-3deg)}
+}
+@media(max-width:720px){.lcb-hero .lcb-hero-platform{inset:0 0 .4rem}.lcb-hero .lcb-hero-symbol{width:min(65%,12.5rem)}}
+@media(max-height:475px){.lcb-intro .lcb-intro-symbol{width:min(31vw,32dvh,12rem)}.lcb-intro-word{width:min(54vh,33rem)}}
+@media(prefers-reduced-motion:reduce){.lcb-intro .lcb-intro-symbol,.lcb-intro .lcb-intro-word,.lcb-hero .lcb-hero-symbol{animation:none!important}}
+/* Neutral identity plate: compatible with independently selected dashboard accents. */
+.intro.lcb-dashboard-intro{
+  background:radial-gradient(ellipse at 82% 55%,#67351f55,transparent 43%),linear-gradient(118deg,#252323,#111112 69%,#151213);
+  border-color:#423737;
+  box-shadow:0 12px 24px #08060865,inset 0 1px 0 #fff1e40b;
+}
+
+/* Staged entrance: orbital trace → solid mark → wordmark → quiet fade. */
+html:has(#lc-intro.lcb-intro[open]){overflow:hidden}
+.lcb-intro-emblem{position:relative;display:grid;place-items:center;isolation:isolate}
+.lcb-energy{position:absolute;width:112%;height:auto;inset:auto;overflow:visible;pointer-events:none}
+.lcb-energy-trace{fill:none;stroke:#ff8d45;stroke-width:1.25;stroke-dasharray:10 90;opacity:0;filter:drop-shadow(0 0 5px #ff6c28);animation:lcb-energy-pass 1.68s .09s ease-out both}
+.lcb-energy-echo{stroke:#ffbc87;stroke-width:.8;animation-delay:.27s}
+.lcb-sparks{fill:#ffcfaa;opacity:0;filter:drop-shadow(0 0 3px #fe7d3c);animation:lcb-ignite 1.3s .54s both}
+.lcb-intro .lcb-intro-symbol{animation:lcb-materialize .86s .29s both}
+.lcb-intro-word{animation-delay:.69s}
+.lcb-intro .lc-subtitle{animation:lc-in .48s 1.38s both}
+#lc-intro.lcb-intro.lcb-leaving{opacity:0;transition:opacity .35s ease-out}
+#lc-intro.lcb-intro.lcb-leaving::backdrop{background:transparent;transition:background .35s ease-out}
+@keyframes lcb-energy-pass{
+  0%{stroke-dashoffset:17;opacity:0}
+  17%{opacity:.78}
+  72%{opacity:.89}
+  100%{stroke-dashoffset:-105;opacity:0}
+}
+@keyframes lcb-ignite{0%,100%{opacity:0}35%,63%{opacity:.82}}
+@media(prefers-reduced-motion:reduce){.lcb-energy *,.lcb-intro .lc-subtitle{animation:none!important}}

@@ -210,7 +210,7 @@ function notifyDevice(item, test=false){
   if("Notification" in window && Notification.permission==="granted" && navigator.serviceWorker){
     navigator.serviceWorker.getRegistration("./").then(reg=>reg?.showNotification(
       test?"Lemar Control · prueba":"Lemar Control · "+labels[item.profile],
-      {body:item.title,tag:"control-ambiental-"+item.id,icon:"./assets/lemar-control-192.png",vibrate:[140,90,180]}
+      {body:item.title,tag:"control-ambiental-"+item.id,icon:"./assets/lc-graphite-192.png",vibrate:[140,90,180]}
     )).catch(()=>{});
   }
 }
@@ -271,13 +271,13 @@ function svgNode(svg, name, attrs, str) {
 }
 const profileKey="lemar:ambiental:perfil-local:v1";
 const accents=["jade","lima","cian","ambar","violeta","fucsia"];
-const fallbackProfile={name:"",area:"",accent:"jade",photo:""};
+const fallbackProfile={name:"",area:"",accent:"ambar",photo:""};
 const cleanText=(value,len)=>typeof value==="string"?value.trim().slice(0,len):"";
 const validProfilePhoto=pic=>typeof pic==="string"&&pic.length<180000&&/^data:image\/webp;base64,[a-z0-9+/=]+$/i.test(pic);
 function loadProfile(){
   try {
     const p=JSON.parse(localStorage.getItem(profileKey) || "{}")||{};
-    return {name:cleanText(p.name,42),area:cleanText(p.area,38),accent:accents.includes(p.accent)?p.accent:"jade",photo:validProfilePhoto(p.photo)?p.photo:""};
+    return {name:cleanText(p.name,42),area:cleanText(p.area,38),accent:accents.includes(p.accent)?p.accent:"ambar",photo:validProfilePhoto(p.photo)?p.photo:""};
   }catch{return {...fallbackProfile};}
 }
 let operator=loadProfile(),photoDraft=operator.photo, photoRevision=0;
@@ -285,7 +285,7 @@ function saveProfile(){
  try {localStorage.setItem(profileKey,JSON.stringify(operator));return true;}catch{return false;}
 }
 function paintAvatars(){
- const initials=operator.name?operator.name.split(/\s+/).slice(0,2).map(x=>Array.from(x)[0]).join("").toLocaleUpperCase("es-AR"):"CA";
+ const initials=operator.name?operator.name.split(/\s+/).slice(0,2).map(x=>Array.from(x)[0]).join("").toLocaleUpperCase("es-AR"):"LC";
  for(const img of document.querySelectorAll("[data-profile-photo]")){
    const draft=img.closest("#profile-dialog")?photoDraft:operator.photo;
    img.hidden=!draft;img.nextElementSibling.hidden=!!draft;img.nextElementSibling.textContent=initials;

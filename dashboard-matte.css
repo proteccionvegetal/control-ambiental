@@ -1,0 +1,81 @@
+/* Matte dashboard skin. Load after control-app.css. */
+:root,:root[data-accent="jade"]{
+  color-scheme:dark;
+  --bg:#131418;--panel:#212329;--panel-hi:#282b32;--line:#3a3d46;--text:#f4f4f6;--muted:#b4b7c1;
+  --surface:#1d1e24;--surface-hi:#25272e;--warning:#ffbc76;--danger:#ff888e;
+  --shadow:1px 1px 0 #0005,-1px -1px 0 #a1a7b817,8px 9px 18px #08090c7a,inset 1px 1px 0 #c6ccdd0a;
+  --matte-inset:inset 3px 4px 8px #090a0d9c,inset -2px -2px 6px #9da7bd0e;
+  --matte-surface:linear-gradient(145deg,#26282f,#1d1e24 78%);
+}
+:root:not([data-accent]),:root[data-accent="ambar"]{--accent:#ffac65;--accent-alt:#f56c1d;--secondary:#98c9f9;--ink:#211005}
+body{background:radial-gradient(ellipse at 50% -15%,#282a32,transparent 48rem),var(--bg)}
+.top{background:#17181d;border-color:#383a43;box-shadow:0 7px 21px #08090c66}
+.sidebar,.windows,.window-header,.toolbar,.environment,.panel,.quick-card,.camera-card,.curve-card,#profile-dialog{
+  background:var(--matte-surface);border-color:var(--line);box-shadow:var(--shadow);border-radius:14px
+}
+.top{border-radius:0}
+.environment[data-env]{border-top-color:color-mix(in srgb,var(--zone-color) 45%,var(--line))}
+.notice,.sidebar-note{background:#1b1d23;border-color:var(--line);box-shadow:var(--matte-inset);color:var(--muted)}
+.rail a,.sidebar-profile{color:var(--muted)}
+.rail a:is(:hover,:focus-visible),.rail a[aria-current],.rail a[href="#resumen"],.sidebar-profile:hover{
+  background:#1c1d24;border-color:var(--line);color:var(--accent);box-shadow:var(--matte-inset)
+}
+.rail a svg,.sidebar-profile svg{width:28px;height:28px;padding:5px;border:1px solid #444753;border-radius:7px;background:var(--matte-surface);box-shadow:2px 3px 6px #08090c82}
+button,select{
+  color:var(--text);background:linear-gradient(145deg,#2d3038,#22242b);border-color:#434651;
+  box-shadow:2px 4px 8px #0b0c10aa,inset 1px 1px 0 #cbd0de0f;border-radius:8px
+}
+select{background:#1b1c22;box-shadow:var(--matte-inset)}
+button[aria-pressed=true],#run,#profile-save{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 16%,#29272c),#231d1c);
+  color:var(--accent);border-color:color-mix(in srgb,var(--accent) 65%,#464651);
+  box-shadow:0 0 12px color-mix(in srgb,var(--accent-alt) 28%,transparent),inset 0 1px 0 #ffffff11;
+}
+button:hover,select:hover{border-color:var(--accent)}
+:is(a,button,select,input,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:disabled{box-shadow:none;color:var(--muted)}
+.status,.environment-clock,.environment-index,.metric,.controls label,.clock,.chart,.window-buttons input,.profile-field input,.remote-sync input,.remote-sync textarea,.camera-view{
+  background:#191b21;border-color:#3b3e48;border-radius:8px;box-shadow:var(--matte-inset)
+}
+.status[data-paused=true]{color:var(--muted)}
+.eye-dot,.status:not([data-paused=true])::before,.actuators li.is-on span:last-child{color:var(--accent);text-shadow:0 0 10px color-mix(in srgb,var(--accent) 50%,transparent)}
+.overview-track,.gauge-track{stroke:#414551}
+.chart .grid{stroke:#434752}
+.chart .trace{filter:drop-shadow(0 0 2px color-mix(in srgb,var(--accent) 55%,transparent))}
+:root[data-accent="ambar"] .curve-group[data-env=invernadero]{--trace-color:#ffac65}
+:root[data-accent="ambar"] .curve-group[data-env=camara]{--trace-color:#98c9f9}
+:root[data-accent="ambar"] .curve-group[data-env=oficina]{--trace-color:#c5aafa}
+.camera-view{background:repeating-linear-gradient(0deg,#d5d5d509 0 1px,transparent 1px 4px),radial-gradient(ellipse,#2d3038,#121419)}
+.camera-card[data-signal=off] .camera-view{background:#13151a}
+#profile-dialog::backdrop{background:#0a0b0ed4}
+.alerts li.critical strong{color:var(--danger)}
+.alerts li.warning strong{color:var(--warning)}
+@media(max-width:720px){.sidebar{border-radius:11px 11px 0 0}.rail a svg{width:24px;height:24px;padding:4px}.rail a{gap:.3rem}}
+@media(prefers-reduced-motion:reduce){.section-enter{animation:none}.quick-card,.gauge-bar,.overview-arc{transition:none}.quick-card:is(a):hover{transform:none}}
+
+/* Raised orange controls; sculptural inset meter faces and independent live arcs. */
+button[aria-pressed=true],#run,#profile-save{
+  background:linear-gradient(142deg,color-mix(in srgb,var(--accent) 88%,#fff2de),var(--accent-alt));
+  color:var(--ink);
+  box-shadow:0 4px 12px #09090ccd,0 0 13px color-mix(in srgb,var(--accent-alt) 37%,transparent),inset 1px 1px 0 #ffe5c785;
+}
+.environment-gauge,#overview-rings svg{
+  border-radius:50%;background:radial-gradient(circle at 36% 30%,#2b2c32 0%,#191a20 56%,#101116 76%);
+  box-shadow:inset 3px 4px 8px #08090daa,inset -2px -2px 4px #777e941c,0 1px 1px #8e94a322;
+}
+.environment-gauge{width:56px;height:56px}
+.gauge-track,.gauge-bar{stroke-width:4.3}
+.gauge-track,.overview-track{stroke:#373941;filter:drop-shadow(0 1px 1px #060608) drop-shadow(0 -1px 0 #666a783b)}
+.gauge-bar,.overview-arc{
+  filter:drop-shadow(0 0 1px #ffe2bc) drop-shadow(0 0 2px color-mix(in srgb,var(--accent-alt) 55%,transparent));
+}
+.overview-arc,.overview-track{stroke-width:6}
+:root[data-accent="ambar"] .gauge-bar{stroke:#ffa861}
+:root[data-accent="ambar"] .overview-arc{stroke:#ffb76e}
+:root[data-accent="ambar"] .overview-arc-1{stroke:#f88534}
+:root[data-accent="ambar"] .overview-arc-2{stroke:#ffcb89}
+:root[data-accent="ambar"] [data-color="ambar"]{--dot-color:#ffac65}
+.lcb-dashboard-intro .console-link,.lcb-dashboard-intro .status{background:#1a1a20;border-color:#45434c;color:var(--text);box-shadow:var(--matte-inset)}
+.lcb-dashboard-intro .console-link:hover,.lcb-dashboard-intro .console-link:focus-visible{color:var(--accent);border-color:var(--accent);background:#27212a}
+.lcb-dashboard-intro .eyebrow{color:var(--accent)}
+.lcb-dashboard-intro #zone-description{color:var(--muted)}
