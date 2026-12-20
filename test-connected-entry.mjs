@@ -57,6 +57,16 @@ try {
   await until("document.querySelectorAll('.environment').length===3");
   await until("document.querySelectorAll('#lc-circuit-flow .lc-circuit-stage').length===4");
   assert.match(await ev("document.querySelector('#lc-circuit-flow').innerText"),/Calefacción/);
+  assert.match(await ev("document.querySelector('#lc-topology-svg').textContent"),/Raspberry Pi/);
+  await ev("document.querySelector('#lc-topology-wifi').click();document.querySelector('#lc-topology-sample').click()");
+  assert.match(await ev("document.querySelector('#lc-topology-status').textContent"),/1 en cola/);
+  assert.match(await ev("document.querySelector('#lc-topology-payload').textContent"),/lemar\/demo\/invernadero\/telemetria/);
+  await ev("document.querySelector('#lc-topology-wifi').click()");
+  assert.match(await ev("document.querySelector('#lc-topology-status').textContent"),/0 en cola/);
+  assert.match(await ev("document.querySelector('#lc-topology-status').textContent"),/1 recibidos/);
+  await ev("document.querySelector('#lc-topology-code-open').open=true");
+  await until("document.querySelector('#lc-topology-code').textContent.includes('publishSample')");
+
   assert.equal(await ev("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   await ev(`(() => {
     const area=document.querySelector("#lc-circuit-area");

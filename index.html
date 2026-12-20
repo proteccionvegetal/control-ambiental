@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="./switch-controls.css?v=1">
 <link rel="stylesheet" href="./setpoint-dial.css?v=2">
 <link rel="stylesheet" href="./alert-notice.css?v=1">
-<link rel="stylesheet" href="./circuit.css?v=1">
+<link rel="stylesheet" href="./circuit.css?v=2">
 </head>
 <body>
 <dialog id="lc-intro" class="lcb-intro" aria-labelledby="lc-intro-title">
@@ -74,6 +74,53 @@
     <button type="button" role="tab" aria-selected="false" aria-controls="lc-circuit-report" id="lc-circuit-tab-report" tabindex="-1">Informe técnico</button>
   </div>
   <div id="lc-circuit-live" role="tabpanel" aria-labelledby="lc-circuit-tab-live">
+    <section id="lc-topology" aria-labelledby="lc-topology-title">
+      <h3 id="lc-topology-title">Conexión de campo y servidor</h3>
+      <p class="muted">Propuesta simulada: los puntos representan mensajes virtuales. En pantalla ancha se ven todos los nodos; en el celular elegís el ambiente.</p>
+      <div class="lc-topology-actions">
+        <label>Ambiente del nodo <select id="lc-topology-area"></select></label>
+        <button type="button" role="switch" aria-checked="true" id="lc-topology-wifi">Wi‑Fi virtual</button>
+        <button type="button" id="lc-topology-sample">Generar paquete de prueba</button>
+        <button type="button" id="lc-topology-command">Simular ida y vuelta de una orden</button>
+      </div>
+      <p class="lc-topology-status" id="lc-topology-status"></p>
+      <svg id="lc-topology-svg" class="lc-topology-svg" role="img" aria-label="Diagrama de sensores, ESP32, Wi-Fi, servidor Raspberry Pi y la app"></svg>
+      <p class="muted">Naranja: lecturas o aviso ilustrado. Turquesa: paquete de datos. Violeta: orden de demostración. Verde: confirmación ilustrada. Línea roja punteada: enlace sin comunicación.</p>
+      <div class="lc-topology-notes">
+        <section><h4>Conexiones para el ambiente elegido</h4><ul id="lc-topology-connections"></ul></section>
+        <section><h4>Registro del recorrido virtual</h4><ol id="lc-topology-log"></ol></section>
+      </div>
+      <ol class="lc-topology-explainer" id="lc-topology-explainer"></ol>
+      <h4>Programación y datos del circuito</h4>
+      <p class="muted">Ejemplo de tema MQTT y contenido de la última lectura simulada. La app actual no publica a un broker real.</p>
+      <pre class="lc-topology-pre" id="lc-topology-payload"></pre>
+      <details id="lc-topology-code-open"><summary>Ver el código JavaScript que mueve los paquetes</summary>
+        <p><a href="./topology-model.js?v=1" download="lemar-topologia-simulada.js">Descargar código del simulador</a></p>
+        <pre class="lc-topology-pre"><code id="lc-topology-code">Cargando…</code></pre>
+      </details>
+      <details><summary>ESP32, Raspberry y app: lógica propuesta de implementación</summary>
+        <p class="muted">Pseudocódigo de diseño, no firmware instalable. El modelo exacto de placa, pines, cargas y dispositivos se define antes del montaje.</p>
+        <pre class="lc-topology-pre"><code>ESP32 / ciclo local:
+  leer(sensor_aire_I2C, luz, suelo_si_corresponde)
+  validar(lecturas)
+  aplicar_reglas(último_objetivo_confirmado)
+  registrar(lecturas, salidas)
+  si Wi‑Fi y broker disponibles: entregar_cola_MQTT()
+  si llega orden con identificador válido:
+      validar límites y permisos
+      aplicar y verificar
+      devolver confirmación o motivo de rechazo
+
+Raspberry Pi / puente propuesto:
+  recibir MQTT y registrar el estado local
+  enviar lecturas y confirmaciones a Lemar Control por HTTPS
+  llevar solo órdenes autorizadas al ESP32
+
+App:
+  mostrar objetivo pedido y objetivo aplicado por separado
+  si falta confirmación: mostrar pendiente o sin conexión</code></pre>
+      </details>
+    </section>
     <div class="lc-circuit-filters">
       <label>Ambiente <select id="lc-circuit-area"></select></label>
       <label>Señal para seguir <select id="lc-circuit-signal"></select></label>
@@ -97,6 +144,6 @@
 <script src="./config.js?v=lc1"></script>
 <script src="./brand-intro.js?v=neon2" defer></script>
 <script src="./sync-origin.js?v=door1"></script>
-<script type="module" src="./control-app.js?v=circuit1"></script>
+<script type="module" src="./control-app.js?v=topo1"></script>
 </body>
 </html>

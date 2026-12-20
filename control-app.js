@@ -1,9 +1,10 @@
 import { DIAL_START, DIAL_SWEEP, dialValue } from "./setpoint-dial.js?v=1";
 import { PROFILES, createState, step, setSetpoint, setMode, toggleEvent } from "./engine.js?v=door1";
-import { initCircuit } from "./circuit-ui.js?v=1";
+import { initCircuit } from "./circuit-ui.js?v=2";
+import { initTopology } from "./topology-ui.js?v=1";
 import { createRemoteSync } from "./remote-sync.js?v=control2";
 import { wirePush,androidChrome } from "./push-client.js?v=diag1";
-let circuitView=null;
+let circuitView=null,topologyView=null;
 let remoteSync=null, parking=null, remoteInbox=[], remoteSeen=new Set(), remoteKnown=new Set();
 let commandAcks=[];
 const isBlocked=()=>isViewer()&&!remoteSync?.canControl;
@@ -569,6 +570,7 @@ function requestChart() {
 }
 function renderValues() {
   circuitView?.update();
+  topologyView?.update();
   for (const id of ids) {
     const state=sessions[id].state, p=PROFILES[id], view=panels.get(id);
     view.clock.textContent=clock(state.time);
@@ -831,6 +833,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js", { 
 circuitView=initCircuit({root:$("circuito"),ids,profiles:PROFILES,labels,clock,getState:id=>sessions[id].state,
   getRunning:()=>running,
   getSource:()=>isViewer()?($("remote-status").textContent||"Esperando la PC"):remoteSync?.owner?($("remote-status").textContent||"Simulación de esta PC"):"Simulación en este navegador"});
+topologyView=initTopology({root:$("circuito"),ids,profiles:PROFILES,labels,clock,getState:id=>sessions[id].state,getRunning:()=>running});
 initEnvironments(); initCharts(); initCameras(); initWindows(); initProfile(); initOverview(); initVisualEffects(); renderValues(); renderAlerts();
 $("sync-scope").textContent=sharedLocally ? "Sincronizado en este perfil del navegador" : "Solo esta ventana";
 let tickQueued=false;

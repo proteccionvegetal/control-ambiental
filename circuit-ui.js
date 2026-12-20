@@ -93,6 +93,23 @@ export function initCircuit({root,ids,profiles,labels,getState,clock,getRunning,
       blocks.push(table(["ID del parámetro","Objetivo actual","Rango","Paso"],env.controls.map(c=>[c.id,val(c.value,c.unit),c.min+" a "+c.max,val(c.step,c.unit)]),"Parámetros de programación"));
       blocks.push(table(["ID de salida","Equipo simulado","Entradas","Regla ON/OFF"],env.actuators.map(x=>[x.id,x.label,x.inputs.join(" + "),ruleText(x.thresholds)+(x.gate?" "+x.gate:"")]),"Actuadores virtuales"));
     }
+    blocks.push(n("h4","Insumos y dimensiones que faltan confirmar"));
+    blocks.push(table(["Parte","Base de propuesta","Qué medir o decidir antes de comprar"],[
+      ["ESP32 y nodos","Un nodo por ambiente si se monta la propuesta de tres zonas.","Ubicación, alimentación de baja tensión, gabinete y cobertura Wi‑Fi por zona."],
+      ["Servidor local","Una Raspberry Pi o PC local de prueba, no instalada.","Espacio con ventilación, alimentación estable, almacenamiento, respaldo y distancia al router."],
+      ["Sensores y montaje","SHT40 para aire como ejemplo; luxómetro y sonda de humedad de sustrato según ambiente.","Ubicación y altura de muestreo, cajas, conectores y recorrido de cables por medir."],
+      ["Red y datos","Router/AP, cable Ethernet opcional, fuente, tarjetas de almacenamiento y repuestos según inventario.","Probar cobertura y estimar el historial requerido antes de seleccionar Wi‑Fi o cable."],
+      ["Actuadores y separación","Mando, protecciones, terminales y canalización según cada carga.","Identificar voltaje, corriente, ambiente y protecciones. No hay plano de potencia aprobado."],
+      ["Medidas físicas","Sin relevamiento asignado a esta instalación en la app.","Medir largo, ancho y alto, puertas, tomas, obstáculos, recorrido de cables y distancia a Wi‑Fi. No extrapolar medidas de otros ensayos."],
+    ],"Inventario preliminar y relevamiento"));
+    blocks.push(n("h4","Formas de conexión propuestas"));
+    blocks.push(table(["Trayecto","Interfaz","Comportamiento esperado"],[
+      ["Aire → ESP32","I²C (p. ej., SHT40 para temperatura y humedad)","Una sola unidad puede informar ambas lecturas; el pinout depende de la placa elegida."],
+      ["ESP32 → salidas","Salida digital hacia una etapa de mando adecuada","Las reglas se aplican en el nodo, no en la app. No se especifica cableado de potencia."],
+      ["ESP32 → Raspberry Pi","Red Wi‑Fi; MQTT en la LAN","Mediciones y estado; registro local si se pierde conexión."],
+      ["Raspberry Pi → Lemar Control","Puente HTTPS por implementar","Envía datos y confirmaciones a la app; no abrir el broker a Internet."],
+      ["App → ESP32","Orden autenticada de ida y confirmación de vuelta","Se muestra el valor aplicado solo una vez confirmado. El nodo conserva reglas locales si no hay red."],
+    ],"Bus, red y aplicación"));
     const ref=n("p","Referencia de arquitectura: ");
     const link=n("a","simulador de automatización de FlorCada");link.href="https://github.com/FlorCada/simulador-automatizacion";ref.append(link);
     blocks.push(ref);

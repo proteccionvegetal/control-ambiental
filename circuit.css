@@ -42,3 +42,29 @@
 
 body[data-panel]:not([data-panel="circuito"]) #circuito{display:none}
 @media(max-width:720px){.rail{grid-template-columns:repeat(6,minmax(0,1fr))}.rail a{font-size:.67rem}}
+
+#lc-topology{padding:.85rem;margin:.9rem 0 1.35rem;border:1px solid #493935;border-radius:.7rem;background:#1d1a1d;min-width:0}
+#lc-topology h3,#lc-topology h4{margin:.35rem 0;color:#ffe4d5}
+#lc-topology .lc-topology-actions{display:flex;align-items:end;flex-wrap:wrap;gap:.55rem;margin:.7rem 0}
+#lc-topology .lc-topology-actions label{display:grid;gap:.24rem;font-size:.8rem}
+#lc-topology .lc-topology-actions button[aria-checked=true]{border-color:#cb7a51;color:#ffd1b9}
+.lc-topology-status{display:block;font-size:.82rem;color:#ffd0ad;font-variant-numeric:tabular-nums}
+.lc-topology-svg{display:block;width:100%;height:auto;background:#151519;border:1px solid #413539;border-radius:.65rem}
+.lc-net-title,.lc-net-zone,.lc-net-caption,.lc-net-small{font-family:inherit}
+.lc-net-title{font-size:13px;font-weight:700;fill:#fff2e8}.lc-net-small{font-size:10.5px;fill:#d8c4bd}
+.lc-net-zone{font-size:13px;font-weight:720;fill:#eeb392;letter-spacing:.5px}
+.lc-net-caption{font-size:13px;font-weight:660;fill:#e4cbc0}
+.lc-net-serverbox{fill:#1c1c24;stroke:#69524c;stroke-dasharray:5 4}
+.lc-net-node rect{fill:#252125;stroke:#70594f;stroke-width:1.1}
+.lc-net-node.on rect{stroke:#ce8457}.lc-net-node.off rect{stroke:#f1736b;stroke-dasharray:4 3}
+.lc-net-edge{fill:none;stroke:#65989e;stroke-width:1.9}
+.lc-net-edge.lc-net-act{stroke:#7faf90}.lc-net-edge.lc-net-wifi{stroke:#d89163}.lc-net-edge.lc-net-cloud{stroke:#b2ade9}
+.lc-net-edge.down{stroke:#ff7776;stroke-dasharray:6 4}
+.lc-topology-notes{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.lc-topology-notes ul,.lc-topology-notes ol,.lc-topology-explainer{font-size:.82rem;padding-left:1.16rem}
+.lc-topology-notes li,.lc-topology-explainer li{margin:.35rem 0}
+.lc-topology-notes li span,.lc-topology-explainer li span{display:block;color:#dfcfc7}
+.lc-topology-pre{padding:.72rem;max-width:100%;overflow:auto;max-height:20rem;background:#121217;border:1px solid #493d42;border-radius:.55rem;color:#ffe8d8;font-size:.78rem}
+#lc-topology details{margin:.6rem 0}
+#lc-topology summary{cursor:pointer;color:#ffd1b6;font-weight:690}
+@media(max-width:700px){.lc-topology-notes{grid-template-columns:1fr}.lc-topology-actions button{max-width:100%;white-space:normal}}
