@@ -96,7 +96,7 @@ export async function notifyNewAlert(storage, env, input, fetcher = fetch, now =
     const active = (await tx.get(STORE) ?? []).filter(x => cleanSubscription(x.subscription, now));
     if (active.length === 0) return [];
     const old = await tx.get(ALERTS) ?? { ids: [] };
-    const bucket = alert.code === 'door_open' ? 'door' : 'general';
+    const bucket = alert.code === 'test_alert' ? 'test' : alert.code === 'door_open' ? 'door' : 'general';
     const last = old.timestamps ?? { general: old.last ?? 0, door: 0 };
     const ids = old.ids.filter(x => x.at + TTL_MS > now).slice(-(MAX_ALERT_IDS - 1));
     if (ids.some(x => x.id === alert.id) || (last[bucket] && now - last[bucket] < PAUSE_MS)) return [];

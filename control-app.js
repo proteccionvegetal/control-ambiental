@@ -1,6 +1,6 @@
 import { DIAL_START, DIAL_SWEEP, dialValue } from "./setpoint-dial.js?v=1";
 import { PROFILES, createState, step, setSetpoint, setMode, toggleEvent } from "./engine.js?v=door1";
-import { createRemoteSync } from "./remote-sync.js?v=control1";
+import { createRemoteSync } from "./remote-sync.js?v=control2";
 import { wirePush,androidChrome } from "./push-client.js?v=diag1";
 let remoteSync=null, parking=null, remoteInbox=[], remoteSeen=new Set(), remoteKnown=new Set();
 let commandAcks=[];
@@ -842,7 +842,7 @@ function queueRemoteAlerts(entries) {
   if(!remoteSync?.owner || isViewer()) return;
   for(const {id,profile,time,level,title,description,area,code} of entries) outbound.set(id,{id,profile,time,level,title,description,...(code?{area,code}:{})});
   while(outbound.size>120)outbound.delete(outbound.keys().next().value);
-  remoteSync.changed(entries.some(item=>item.code==="door_open" || item.code==="corte"));
+  remoteSync.changed(entries.some(item=>item.code==="door_open" || item.code==="corte" || item.code==="test_alert"));
 }
 function applyRemoteCommands(commands) {
   return transact(()=>{
@@ -853,6 +853,7 @@ function applyRemoteCommands(commands) {
       const profile=Object.hasOwn(PROFILES,c.area)?PROFILES[c.area]:null;
       const valid=(c.type==="run" && typeof c.value==="boolean") ||
         (c.type==="speed" && [1,5,20].includes(c.value)) ||
+        (c.type==="test_alert" && !!profile) ||
         (c.type==="mode" && profile && ["histeresis","umbral"].includes(c.value)) ||
         (c.type==="event" && profile?.events.some(e=>e.id===c.key) && typeof c.value==="boolean") ||
         (c.type==="target" && profile?.controls.some(e=>e.id===c.key && Number.isFinite(c.value) && c.value>=e.min && c.value<=e.max));
@@ -861,6 +862,12 @@ function applyRemoteCommands(commands) {
       acknowledged.push(c.id);
       if(c.type==="run"){running=c.value;lastTickMs=Date.now();}
       else if(c.type==="speed")speed=c.value;
+      else if(c.type==="test_alert"){
+        const s=sessions[c.area];
+        if(publish([{id:s.origin+"-"+ ++s.seq,profile:c.area,area:c.area,code:"test_alert",
+          time:s.state.time,level:"warning",title:"Alerta de prueba desde el celular",
+          description:"Prueba de la simulación compartida. No es una alarma real.",seen:false}]))renderAlerts();
+      }
       else if(c.type==="mode")setState(c.area,s=>setMode(s,c.value));
       else if(c.type==="target")setState(c.area,s=>setSetpoint(s,c.key,c.value));
       else if(c.type==="event" && sessions[c.area].state.activeEvents.includes(c.key)!==c.value)
@@ -891,6 +898,7 @@ function initRemote() {
       form.hidden=!configured || role!=="local";
       $("remote-copy").hidden=!canShare;
       $("remote-copy-control").hidden=!canShare;
+      $("remote-test-control").hidden=!canControl;
       $("remote-revoke-control").hidden=!controlLinkActive;
       if(lastControl!==canControl){lastControl=canControl;queueMicrotask(renderValues);}
       $("remote-push-check").hidden=!canShare;
@@ -968,6 +976,9 @@ function initRemote() {
         "Sin envío. Si repetiste el aviso enseguida, esperá 15 segundos y volvé a probar.");
     }catch{if(room===remoteSync.room)status.textContent="No pude consultar los avisos. Si acabás de actualizar, probá de nuevo en un momento.";}
     finally{check.disabled=false;}
+  });
+  $("remote-test-control").addEventListener("click",()=>{
+    if(remoteSync.canControl)remoteSync.sendCommand({type:"test_alert",area:"invernadero"});
   });
   $("remote-copy-control").addEventListener("click",async()=>{
     const button=$("remote-copy-control");button.disabled=true;

@@ -193,7 +193,8 @@ export class ControlRoom {
       const fresh=x=>x.level==='warning' && x.profile===x.area &&
         !previousIds.has(x.id) && cleanAlert(x);
       // A manual door test must not be hidden by a threshold alert from the same snapshot.
-      const alert=input.alerts.findLast(x=>x.code==='door_open' && fresh(x)) ?? input.alerts.findLast(fresh);
+      const alert=input.alerts.findLast(x=>x.code==='test_alert' && fresh(x)) ??
+        input.alerts.findLast(x=>x.code==='door_open' && fresh(x)) ?? input.alerts.findLast(fresh);
       return { value:next, alert };
     });
     if(!value)return fail(req,429,'write_limit');

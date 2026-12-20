@@ -7,6 +7,7 @@ export const AREAS = Object.freeze({
 });
 export const MESSAGES = Object.freeze({
   door_open: 'Puerta abierta simulada.',
+  test_alert: 'Alerta de prueba enviada desde el control de la simulación.',
   corte: 'Corte de energía simulado.',
   temperatura_alta: 'Temperatura alta simulada.',
   temperatura_baja: 'Temperatura baja simulada.',

@@ -190,6 +190,9 @@ try {
   await ev(`sessionStorage.setItem("fixture-control-queue",JSON.stringify([{id:"123e4567-e89b-42d3-a456-426614174000",type:"target",area:"invernadero",key:"temperatura",value:29}]))`);
   await until("Number(document.querySelector('#input-invernadero-temperatura').value)===29");
   await until("JSON.parse(sessionStorage.getItem('fixture-wire')).snapshot.commandAcks.includes('123e4567-e89b-42d3-a456-426614174000')");
+  await ev(`sessionStorage.setItem("fixture-control-queue",JSON.stringify([{id:"123e4567-e89b-42d3-a456-426614174001",type:"test_alert",area:"invernadero"}]))`);
+  await until("JSON.parse(sessionStorage.getItem('fixture-wire')).alerts.some(x=>x.code==='test_alert')");
+  assert.match(await ev("document.querySelector('#alert-notice-text').textContent"),/Alerta de prueba desde el celular/);
   await ev("document.querySelector('#remote-push-check').click()");
   await until("document.querySelector('#remote-push-status').textContent.includes('no tiene celulares')");
   await ev(`localStorage.setItem("lemar:control:push-device:v1",JSON.stringify({id:crypto.randomUUID(),room:"Z".repeat(22)}));sessionStorage.setItem("fixture-sub","yes");`);
@@ -251,5 +254,13 @@ try {
   assert.equal(requested.area,"camara");
   assert.equal(requested.key,"puerta");
   assert.equal(requested.value,false);
+  await ev("document.querySelector('#remote-test-control').click()");
+  await until("JSON.parse(sessionStorage.getItem('fixture-command-request'))?.type==='test_alert'");
+  await ev(`location.hash="ca-room="+${JSON.stringify(room)}+"."+${JSON.stringify(viewer)}`);
+  await until("document.querySelector('#remote-status').textContent.includes('solo lectura')");
+  assert.equal(await ev("document.querySelector('#remote-test-control').hidden"),true);
+  await ev(`location.hash="ca-control="+${JSON.stringify(room)}+"."+${JSON.stringify(controller)}`);
+  await until("document.querySelector('#remote-status').textContent.includes('Control compartido')");
+  assert.equal(await ev("document.querySelector('#remote-test-control').hidden"),false);
   console.log("PASS: door warnings in 3 areas without clock advance, close/reopen semantics, no repeat on a step, populated viewer alert list, 401 expires room; blank-config local app, old route, branding and intro, owner sync and warning metadata, viewer read-only, Android-like permission+enrollment+unsubscribe via injected Chrome/FCM transport fakes.");
 } finally {ws?.close();app.kill("SIGTERM");server.close();}

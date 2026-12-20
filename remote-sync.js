@@ -133,7 +133,7 @@ export function createRemoteSync({paint,enter,leave,receive,payload,applyCommand
       save("sessionStorage",OWNER_KEY,{...auth,viewer,controller,origin:base});
       nextCommandPoll=0;update(statusText);
     }
-    const url=new URL(location.href);url.search="";url.hash=CONTROL_KEY+"="+auth.room+"."+controller;
+    const url=new URL(location.href);url.search="?modo=control";url.hash=CONTROL_KEY+"="+auth.room+"."+controller;
     return url.href;
   }
   async function revokeControl() {
@@ -229,6 +229,13 @@ export function createRemoteSync({paint,enter,leave,receive,payload,applyCommand
   else if(base && priorViewer && (!Number.isSafeInteger(priorViewer.until) || priorViewer.until>now()))attachViewer(priorViewer);
   else if(base && validSaved)attachViewer(validSaved);
   else update(base?"Demo local · sin vincular":"Solo local · backend no configurado");
+  if(base && typeof window.addEventListener==="function") window.addEventListener("hashchange",()=>{
+    const url=new URL(location.href);
+    if(![CHANNEL_KEY,CONTROL_KEY].some(key=>url.hash.startsWith("#"+key+"=")))return;
+    const next=takeInvitation(url,clean=>history.replaceState(history.state,"",clean));
+    if(!next){update("El enlace nuevo está incompleto. Copialo otra vez desde la PC.");return;}
+    if(role!=="viewer" || expired || next.room!==auth?.room || next.token!==auth?.token || next.control!==auth?.control)attachViewer(next);
+  });
   if(base && rememberViewer) window.addEventListener("storage",event=>{
     if(event.key!==ANDROID_VIEWER_KEY || role==="owner")return;
     const linked=read("localStorage",ANDROID_VIEWER_KEY);

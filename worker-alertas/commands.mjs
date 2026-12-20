@@ -21,6 +21,7 @@ export function cleanCommand(x){
     return {id,type,value};
   }
   if(typeof area!=="string"||!Object.hasOwn(areaEvents,area))return null;
+  if(type==="test_alert")return Object.keys(x).length===3?{id,type,area}:null;
   if(type==="mode")return Object.keys(x).length===4&&["histeresis","umbral"].includes(value)?{id,type,area,value}:null;
   if(Object.keys(x).length!==5 || typeof key!=="string")return null;
   if(type==="event")return areaEvents[area].includes(key)&&typeof value==="boolean"?{id,type,area,key,value}:null;

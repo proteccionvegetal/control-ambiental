@@ -6,6 +6,7 @@
   const body = {
     corte: 'Corte de energía simulado.',
     door_open: 'Puerta abierta simulada.',
+    test_alert: 'Alerta de prueba enviada desde el control de la simulación.',
     temperatura_alta: 'Temperatura alta simulada.',
     temperatura_baja: 'Temperatura baja simulada.',
     humedad_alta: 'Humedad alta simulada.',
