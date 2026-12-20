@@ -1,0 +1,16 @@
+.environment .controls { grid-template-columns: repeat(auto-fit,minmax(min(100%,8.7rem),1fr)); align-items: stretch; gap: .55rem; }
+.environment .controls .setpoint-dial { position: relative; min-width:0; display:grid; justify-items:center; align-content:start; gap:.36rem; padding:.6rem .35rem; border:1px solid #39302c; border-radius:.7rem; background:linear-gradient(150deg,#232124,#191819); }
+.environment .controls .setpoint-dial > label { display:block; text-align:center; line-height:1.15; font-size:.82rem; font-weight:700; color:#f3e6de; background:none; border:0; box-shadow:none; padding:0; min-height:1.9em; }
+.setpoint-range { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); opacity:0; }
+.setpoint-face { position:relative; display:grid; place-items:center; width:min(100%,7.7rem); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,#272326 52%,#111012 62%,#201e20 70%); box-shadow:inset 2px 4px 9px #000b,0 3px 9px #0008; cursor:grab; touch-action:none; }
+.setpoint-face.is-readonly { cursor:default; touch-action:auto; }
+.setpoint-range:focus-visible + .setpoint-face { outline:2px solid #ffb27d; outline-offset:2px; }
+.setpoint-face svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+.setpoint-face circle { fill:none; stroke-width:7; stroke-linecap:round; }
+.setpoint-ring-track { stroke:#483530; }
+.setpoint-ring-value { stroke:#ff843d; filter:drop-shadow(0 0 4px #ef6f3499); transition:stroke-dasharray .12s ease-out; }
+.environment .controls .setpoint-face output { color:#fff2e8; font-size:clamp(.9rem,1.8vw,1.13rem); font-weight:750; font-variant-numeric:tabular-nums; text-align:center; pointer-events:none; z-index:1; }
+.setpoint-actions { display:flex; align-items:center; justify-content:center; gap:.3rem; font-size:.69rem; color:#ccbbb3; white-space:nowrap; }
+.setpoint-actions button { display:grid; place-items:center; min-height:2.45rem; min-width:2rem; padding:0 .1rem; font-size:1rem; }
+@media(pointer:coarse) { .setpoint-actions button { min-height:2.75rem; min-width:2.3rem; } }
+@media(prefers-reduced-motion:reduce) { .setpoint-ring-value { transition:none; } }

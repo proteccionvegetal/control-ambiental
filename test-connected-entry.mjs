@@ -11,7 +11,7 @@ const prefix="/control-ambiental/";
 const server=createServer((req,res)=>{
  const path=new URL(req.url,"http://127.0.0.1").pathname;
  if(!path.startsWith(prefix))return res.writeHead(404).end();
- if(mock && path===prefix+"sync-origin.js"){res.writeHead(200,{"Content-Type":"text/javascript"});return res.end('globalThis.LEMAR_SYNC_ORIGIN="https://mock-control.invalid";');}
+ if(path===prefix+"sync-origin.js"){res.writeHead(200,{"Content-Type":"text/javascript"});return res.end("globalThis.LEMAR_SYNC_ORIGIN="+JSON.stringify(mock ? "https://mock-control.invalid" : "")+";");}
  const file=resolve(root,path.slice(prefix.length)||"index.html");
  if(!file.startsWith(root+sep))return res.writeHead(404).end();
  try{if(!statSync(file).isFile())throw 0}
@@ -55,6 +55,23 @@ try {
   await ev("document.querySelector('#lc-skip').click()");
   assert.equal(await ev("document.querySelector('#lc-intro').open"),false);
   await until("document.querySelectorAll('.environment').length===3");
+  for(const width of [393,1440]) {
+    await cmd("Emulation.setDeviceMetricsOverride",{width,height:852,deviceScaleFactor:1,mobile:width<600});
+    assert.equal(await ev("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+    assert.equal(await ev("document.querySelector('.setpoint-dial svg').getBoundingClientRect().width>75"),true);
+  }
+  await cmd("Emulation.setDeviceMetricsOverride",{width:393,height:852,deviceScaleFactor:1,mobile:true});
+  const getValue="Number(document.querySelector('.setpoint-range').value)";
+  const prior=await ev(getValue);
+  const previousArc=await ev("document.querySelector('.setpoint-ring-value').getAttribute('stroke-dasharray')");
+  await ev("document.querySelector('.setpoint-actions button:last-child').click()");
+  assert.ok(await ev(getValue)>prior);
+  await until(`document.querySelector(".setpoint-ring-value").getAttribute("stroke-dasharray")!==${JSON.stringify(previousArc)}`);
+  await ev("document.querySelector('.setpoint-range').focus()");
+  await cmd("Input.dispatchKeyEvent",{type:"keyDown",key:"ArrowLeft",code:"ArrowLeft",windowsVirtualKeyCode:37});
+  await cmd("Input.dispatchKeyEvent",{type:"keyUp",key:"ArrowLeft",code:"ArrowLeft",windowsVirtualKeyCode:37});
+  assert.equal(await ev(getValue),prior);
+  await until(`document.querySelector(".setpoint-ring-value").getAttribute("stroke-dasharray")===${JSON.stringify(previousArc)}`);
   await ev("document.querySelector('#run').click()");
   await until("document.querySelector('#run').textContent.includes('Reanudar')");
   await navigate("");
