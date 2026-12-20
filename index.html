@@ -40,6 +40,8 @@
 <div><span class="eyebrow">SOLO SIMULACIÓN</span><h2 id="remote-title">Vínculo PC y celular</h2><p id="remote-status" role="status">Solo local · backend no configurado</p><p id="remote-detail" class="muted">Compartí solo con quien deba ver la demo. El vínculo solo comparte datos ficticios; los avisos de fondo requieren activación en Chrome para Android.</p></div>
 <form id="remote-form" hidden><label for="remote-setup">Clave de activación</label><input id="remote-setup" type="password" autocomplete="off" required><button type="submit">Vincular esta PC</button></form>
 <button id="remote-copy" type="button" hidden>Copiar enlace para el celular</button>
+<button id="remote-push-check" type="button" hidden>Revisar avisos del celular</button>
+<p id="remote-push-status" class="muted" role="status" hidden></p>
 <input id="remote-link" aria-label="Enlace privado para el celular" readonly hidden>
 <button id="remote-stop" type="button" hidden>Salir del vínculo</button>
 <div class="remote-push">
@@ -69,6 +71,6 @@
 <script src="./config.js?v=lc1"></script>
 <script src="./brand-intro.js?v=neon2" defer></script>
 <script src="./sync-origin.js?v=door1"></script>
-<script type="module" src="./control-app.js?v=aviso1"></script>
+<script type="module" src="./control-app.js?v=diag1"></script>
 </body>
 </html>

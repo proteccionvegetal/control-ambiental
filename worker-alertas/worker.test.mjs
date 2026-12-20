@@ -112,3 +112,13 @@ test('one-time setup codes are issued only by the admin, expire, and cannot be r
   await storage.put('oneTimePairing',{...entry,expires:Date.now()-1});
   assert.equal((await redeem(second.code)).status,401);
 });
+
+test('only the room owner can see the aggregate push status',async()=>{
+  const f=fixture(), first=await f.create(), second=await f.create();
+  const status=path(first,'push/status');
+  assert.equal((await f.call(status)).status,401);
+  assert.equal((await f.call(status,{token:first.viewer})).status,403);
+  assert.equal((await f.call(status,{token:second.owner})).status,401);
+  assert.equal((await f.call(status,{token:first.owner,method:'POST'})).status,405);
+  assert.deepEqual(await (await f.call(status,{token:first.owner})).json(),{devices:0,last:null});
+});

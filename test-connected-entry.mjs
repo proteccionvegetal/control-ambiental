@@ -135,6 +135,7 @@ try {
         return Response.json({revision:data.revision});
       }
     }
+    if(u.pathname.endsWith("/push/status") && auth==="Bearer "+"O".repeat(43))return Response.json({devices:0,last:null});
     if(auth!=="Bearer "+"V".repeat(43))return Response.json({}, {status:403});
     if(u.pathname.endsWith("/key"))return Response.json({publicKey:btoa(String.fromCharCode(...key)).replaceAll("+","-").replaceAll("/","_").replaceAll("=","")});
     if(u.pathname.includes("/devices/"))return Response.json({ok:true});
@@ -176,6 +177,9 @@ try {
   assert.equal(await countDoor(),4,"timer step doesn't replay the warning");
 
   assert.equal(await ev("document.querySelector('#push-toggle').hidden"),true,"owner does not enroll");
+  await ev("document.querySelector('#remote-push-check').click()");
+  await until("document.querySelector('#remote-push-status').textContent.includes('no tiene celulares')");
+  await ev(`localStorage.setItem("lemar:control:push-device:v1",JSON.stringify({id:crypto.randomUUID(),room:"Z".repeat(22)}));sessionStorage.setItem("fixture-sub","yes");`);
   await cmd("Emulation.setDeviceMetricsOverride",{width:393,height:852,deviceScaleFactor:1,mobile:true});
   await navigate("?fixture=2#ca-room="+room+"."+viewer);
   if(!await ev("!!window.__mockInitialized"))await ev(instrument);
@@ -194,6 +198,8 @@ try {
 
   assert.equal(await ev("location.hash"),"");
   await until("!document.querySelector('#push-toggle').hidden && !document.querySelector('#push-toggle').disabled");
+  assert.equal(await ev("document.querySelector('#push-toggle').getAttribute('aria-checked')"),"false");
+  assert.match(await ev("document.querySelector('#push-description').textContent"),/otra prueba/);
   await ev("document.querySelector('#push-toggle').click()");
   await until("document.querySelector('#push-result').textContent.includes('Avisos habilitados')");
   assert.equal(await ev("sessionStorage.getItem('fixture-sub')"),"yes");

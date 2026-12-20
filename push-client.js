@@ -36,10 +36,10 @@ export function wirePush({remote,button,description,warn}) {
     button.hidden=!sync?.configured || (!record && role!=="viewer");
     description.hidden=button.hidden;
     button.disabled=busy || (!record && (!support() || sync?.expired));
-    button.setAttribute("aria-checked",String(Boolean(record)));
+    button.setAttribute("aria-checked",String(Boolean(record && (role!=="viewer" || forThisRoom()) && !sync?.expired)));
     if(button.hidden)return;
     if(record && role!=="viewer") description.textContent="Este dispositivo ya está inscripto; todavía podés desactivar los avisos.";
-    else if(record && !forThisRoom()) description.textContent="Desactivá el vínculo anterior antes de inscribir este celular en otro.";
+    else if(record && !forThisRoom()) description.textContent="Este celular estaba vinculado a otra prueba. Activá el interruptor para recibir avisos de esta PC.";
     else if(record) description.textContent="Inscripción guardada en este celular. El sonido y la vibración los controla Android.";
     else if(sync?.expired) description.textContent="Pedí un enlace vigente para activar los avisos.";
     else description.textContent=support()?"Solo envía avisos de escenarios ficticios de esta sala. Android controla el sonido y la vibración.":supportText;
@@ -64,7 +64,7 @@ export function wirePush({remote,button,description,warn}) {
       if(!store({id,room}))throw Error("local-storage");
       const {ok}=await sync.pushRequest("/devices/"+id,{method:"PUT",body:{subscription:sub.toJSON(),optedIn:true}});
       if(ok!==true)throw Error("subscription");
-      warn("Avisos habilitados en este celular. Ahí podés probar un corte simulado desde la PC.");
+      warn("Avisos habilitados en este celular. Probá Puerta abierta desde la PC que te dio este enlace.");
     } catch {
       if(current()?.id===id)store(null);
       if(created)await created.unsubscribe().catch(()=>{});
@@ -95,7 +95,12 @@ export function wirePush({remote,button,description,warn}) {
   button.addEventListener("click",async()=>{
     if(busy)return;
     busy=true;refresh();
-    try { current()?await disable():await enable(); }
+    try {
+      if(current() && role==="viewer" && !forThisRoom() && support() && !remote()?.expired){
+        if(await disable())await enable();
+      } else if(current()) await disable();
+      else await enable();
+    }
     finally { busy=false;refresh(); }
   });
   return {refresh,disable};

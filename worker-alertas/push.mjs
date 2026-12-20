@@ -66,6 +66,18 @@ export async function removeSubscription(storage, deviceId, registration = null)
   });
 }
 export async function clearSubscriptions(storage) { await storage.delete(STORE); }
+export async function deliverySummary(storage, now = Date.now()) {
+  const devices=(await storage.get(STORE) ?? []).filter(x=>cleanSubscription(x.subscription,now)).length;
+  const last=await storage.get("ca:push:delivery:v1") ?? null;
+  return {devices,last};
+}
+export async function recordDelivery(storage, outcome, at) {
+  const value={at,attempted:outcome.attempted,accepted:outcome.accepted};
+  await storage.transaction(async tx=>{
+    const prior=await tx.get("ca:push:delivery:v1");
+    if(!prior || prior.at<=at)await tx.put("ca:push:delivery:v1",value);
+  });
+}
 
 // Trigger only on newly committed, verified synthetic alerts, not on every snapshot replay.
 // Each room has two fixed lanes (door / general) with one batch each every 15 seconds.

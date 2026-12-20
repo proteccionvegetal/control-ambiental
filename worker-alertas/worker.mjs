@@ -1,5 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
-import { notifyNewAlert, publicVapidKey, putSubscription, removeSubscription } from './push.mjs';
+import { notifyNewAlert, publicVapidKey, putSubscription, removeSubscription, deliverySummary, recordDelivery } from './push.mjs';
 import { cleanAlert, isDeviceId } from './push-policy.mjs';
 const ID = /^[\w-]{22}$/;
 const TOKEN = /^[\w-]{43}$/;
@@ -13,7 +13,7 @@ const random = n => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8
   .replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 const digest = async s => new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
 const bearer = req => /^Bearer ([\w-]{32,128})$/.exec(req.headers.get('Authorization') || '')?.[1];
-const parsePath = path => /^\/v1\/rooms\/([\w-]{22})\/(state|stream|push\/key|push\/devices\/([0-9a-f-]{36}))$/.exec(path);
+const parsePath = path => /^\/v1\/rooms\/([\w-]{22})\/(state|stream|push\/key|push\/status|push\/devices\/([0-9a-f-]{36}))$/.exec(path);
 const obj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 function origin(req, env) { return req.headers.get('Origin') === (env.CONTROL_ORIGIN ?? ORIGIN); }
 function response(req, payload, status=200) {
@@ -190,7 +190,9 @@ export class ControlRoom {
     });
     if(!value)return fail(req,429,'write_limit');
     if(value.alert && publicVapidKey(this.env)) {
-      this.ctx.waitUntil(notifyNewAlert(this.storage,this.env,value.alert).catch(()=>{}));
+      const at=Date.now();
+      this.ctx.waitUntil(notifyNewAlert(this.storage,this.env,value.alert,undefined,at)
+        .then(outcome=>recordDelivery(this.storage,outcome,at)).catch(()=>{}));
     }
     const data=JSON.stringify(value.value);
     for(const ws of this.ctx.getWebSockets()){
@@ -199,6 +201,11 @@ export class ControlRoom {
     return response(req,{revision:value.value.revision});
   }
   async pushSubscription(req,path,role){
+    if(path[2]==='push/status'){
+      if(role!=='owner')return fail(req,403,'owner_only');
+      if(req.method!=='GET')return fail(req,405,'method');
+      return response(req,await deliverySummary(this.storage));
+    }
     if(role!=='viewer')return fail(req,403,'viewer_only');
     if(path[2]==='push/key'){
       if(req.method!=='GET')return fail(req,405,'method');

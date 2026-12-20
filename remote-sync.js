@@ -149,5 +149,9 @@ export function createRemoteSync({paint,enter,leave,receive,payload,now=Date.now
     if(path==="/key" ? method!=="GET" : !["PUT","DELETE"].includes(method))throw Error("invalid-push-method");
     return request(endpoint(prefix+path),auth.token,{method,...(body?{body:JSON.stringify(body)}:{})});
   }
-  return {activate,stop,share,pushRequest,get room(){return auth?.room || ""},get configured(){return Boolean(base)},get expired(){return expired},changed:(urgent=false)=>{dirty=true;expedited ||= urgent;if(urgent)tick();},get owner(){return role==="owner";}};
+  async function pushStatus(){
+    if(!base || role!=="owner" || !auth || expired)throw Error("not-owner");
+    return request(endpoint("/"+auth.room+"/push/status"),auth.token);
+  }
+  return {activate,stop,share,pushRequest,pushStatus,get room(){return auth?.room || ""},get configured(){return Boolean(base)},get expired(){return expired},changed:(urgent=false)=>{dirty=true;expedited ||= urgent;if(urgent)tick();},get owner(){return role==="owner";}};
 }

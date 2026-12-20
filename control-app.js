@@ -1,7 +1,7 @@
 import { DIAL_START, DIAL_SWEEP, dialValue } from "./setpoint-dial.js?v=1";
 import { PROFILES, createState, step, setSetpoint, setMode, toggleEvent } from "./engine.js?v=door1";
-import { createRemoteSync } from "./remote-sync.js?v=door1";
-import { wirePush } from "./push-client.js?v=door1";
+import { createRemoteSync } from "./remote-sync.js?v=diag1";
+import { wirePush } from "./push-client.js?v=diag1";
 let remoteSync=null, parking=null, remoteInbox=[], remoteSeen=new Set(), remoteKnown=new Set();
 const outbound=new Map();
 const isViewer=()=>!!parking;
@@ -841,6 +841,8 @@ function initRemote() {
       $("remote-status").textContent=text;
       form.hidden=!configured || role!=="local";
       $("remote-copy").hidden=!canShare;
+      $("remote-push-check").hidden=!canShare;
+      if(!canShare){$("remote-push-status").hidden=true;$("remote-push-status").textContent="";}
       $("remote-stop").hidden=role==="local";
       if(role!=="owner")clearLink();
       pushRole=role;push.refresh(role);
@@ -891,6 +893,23 @@ function initRemote() {
       if(pushRole==="viewer" && !await push.disable())return;
       outbound.clear();remoteSync.stop();
     } finally { $("remote-stop").disabled=false; }
+  });
+  $("remote-push-check").addEventListener("click",async()=>{
+    const check=$("remote-push-check"), status=$("remote-push-status"), room=remoteSync.room;
+    check.disabled=true;status.hidden=false;status.textContent="Consultando avisos de este vínculo…";
+    try {
+      const {devices,last}=await remoteSync.pushStatus();
+      if(room!==remoteSync.room)return;
+      if(devices===0){status.textContent="Este vínculo no tiene celulares con avisos activos. Abrí su enlace en Chrome para Android y activá los avisos.";return;}
+      const count=devices===1?"1 celular habilitado. ":devices+" celulares habilitados. ";
+      if(!last){status.textContent=count+"Todavía no se intentó enviar un aviso. Probá Puerta abierta.";return;}
+      const hour=new Intl.DateTimeFormat("es-AR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(last.at);
+      status.textContent=count+"Último aviso ("+hour+"): "+(last.accepted>0?
+        "Google aceptó "+last.accepted+" envío(s). Eso no confirma que Android los haya mostrado.":
+        last.attempted>0?"Google no aceptó el aviso. Revisá la conexión y la inscripción del celular.":
+        "Sin envío. Si repetiste el aviso enseguida, esperá 15 segundos y volvé a probar.");
+    }catch{if(room===remoteSync.room)status.textContent="No pude consultar los avisos. Si acabás de actualizar, probá de nuevo en un momento.";}
+    finally{check.disabled=false;}
   });
   $("remote-copy").addEventListener("click",async()=>{
     const url=remoteSync.share();
