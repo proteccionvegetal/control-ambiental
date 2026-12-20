@@ -11,7 +11,8 @@ const MAX_ALERT_IDS = 64;
 export function publicVapidKey(env) {
   if (!canonicalKey(env?.VAPID_PUBLIC_KEY, 65, 4) || !canonicalKey(env?.VAPID_PRIVATE_KEY, 32) ||
       typeof env?.VAPID_SUBJECT !== 'string' || env.VAPID_SUBJECT.length > 160 ||
-      !/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.VAPID_SUBJECT)) return null;
+      (!/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.VAPID_SUBJECT) &&
+       env.VAPID_SUBJECT !== "https://proteccionvegetal.github.io/control-ambiental/")) return null;
   return env.VAPID_PUBLIC_KEY;
 }
 
