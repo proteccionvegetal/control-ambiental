@@ -225,19 +225,43 @@ function notifyDevice(item, test=false){
     }
   }
   if("Notification" in window && Notification.permission==="granted" && navigator.serviceWorker){
-    navigator.serviceWorker.getRegistration("./").then(reg=>reg?.showNotification(
+    navigator.serviceWorker.ready.then(reg=>reg.showNotification(
       test?"Lemar Control · prueba":"Lemar Control · "+labels[item.profile],
       {body:item.title,tag:"control-ambiental-"+item.id,icon:"./assets/lc-graphite-192.png",vibrate:[140,90,180]}
     )).catch(()=>{});
   }
 }
+let noticeTimer;
+function closeAlertNotice(){
+  clearTimeout(noticeTimer);
+  $("alert-notice").hidden=true;
+}
+function announceAlerts(entries, test=false){
+  if(!entries.length)return;
+  $("new-announcement").textContent=entries.length===1?"Nueva alerta: "+entries[0].title:entries.length+" nuevas alertas.";
+  const visible=entries.filter(item=>test || item.code==="door_open" || /^(warning|warn|aviso|advertencia|alerta|critical|error|critica|crítica|riesgo)$/i.test(item.level));
+  if(!visible.length)return;
+  const latest=visible[visible.length-1], notice=$("alert-notice");
+  $("alert-notice-label").textContent=test?"Prueba local":labels[latest.profile]+(visible.length>1?" · "+visible.length+" avisos":"");
+  $("alert-notice-text").textContent=latest.title;
+  notice.hidden=false;
+  clearTimeout(noticeTimer);
+  noticeTimer=setTimeout(()=>{if(!notice.matches(":focus-within")&&!notice.matches(":hover"))closeAlertNotice();},11000);
+}
+$("alert-notice-dismiss").addEventListener("click",closeAlertNotice);
+$("alert-notice-inbox").addEventListener("click",()=>{
+  $("alert-zone").value="";
+  $("alert-status").value="all";
+  renderAlerts();
+  closeAlertNotice();
+});
 function publish(entries) {
   if (!entries.length) return false;
   storeJournal([...journal(), ...entries]);
   queueRemoteAlerts(entries);
   entries.forEach(item=>{deliveryKnown.add(item.id);notifyDevice(item);});
   if(deliveryKnown.size>300)deliveryKnown=new Set([...deliveryKnown].slice(-150));
-  $("new-announcement").textContent = entries.length === 1 ? "Nueva alerta: " + entries[0].title : entries.length + " nuevas alertas.";
+  announceAlerts(entries);
   return true;
 }
 function renderAlerts() {
@@ -723,7 +747,9 @@ addEventListener("storage",e=>{
     const items=journal().filter(x=>ids.includes(x.profile));
     const fresh=items.filter(item=>!deliveryKnown.has(item.id));
     queueRemoteAlerts(fresh);
-    for(const item of fresh) if(!item.seen) notifyDevice(item);
+    const unread=fresh.filter(item=>!item.seen);
+    for(const item of unread) notifyDevice(item);
+    announceAlerts(unread);
     deliveryKnown=new Set(items.map(item=>item.id));renderAlerts();
   }
 });
@@ -736,7 +762,7 @@ $("device-alerts").addEventListener("click",async ()=>{
   try{localStorage.setItem(alertsPrefKey,alertsEnabled?"on":"off");}catch{}
   if(!alertsEnabled){paintAlertsPreference("Avisos del dispositivo desactivados. La bandeja sigue disponible.");return;}
   unlockAudio();
-  paintAlertsPreference("Sonido y vibración dependen del navegador y del celular.");
+  paintAlertsPreference("El sonido y las notificaciones dependen de los permisos de este dispositivo.");
   if("Notification" in window){
     try {
       const permission=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;
@@ -744,7 +770,14 @@ $("device-alerts").addEventListener("click",async ()=>{
     }catch{}
   }
 });
-$("device-test").addEventListener("click",()=>{unlockAudio();notifyDevice({id:"prueba",title:"Esta es una alerta de prueba."},true);$("device-note").textContent="Prueba enviada al dispositivo. Revisá el volumen, la vibración y el permiso de notificaciones.";});
+$("device-test").addEventListener("click",()=>{
+  const item={id:"prueba",title:"Esta es una alerta de prueba."};
+  unlockAudio();notifyDevice(item,true);announceAlerts([item],true);
+  const allowed="Notification" in window && Notification.permission==="granted";
+  $("device-note").textContent=allowed
+    ?"Prueba en pantalla. Si Windows no muestra un aviso, revisá sus permisos de notificación."
+    :"Prueba en pantalla. Para ver avisos de Windows, permití las notificaciones de este sitio en el navegador.";
+});
 let installPrompt=null;
 let installedInThisWindow=false;
 const installedMode=matchMedia("(display-mode: standalone)");
@@ -841,7 +874,7 @@ function initRemote() {
       renderValues();renderAlerts();
       if(hadBaseline && fresh.length){
         for(const item of fresh)notifyDevice(item);
-        $("new-announcement").textContent=fresh.length===1?"Nueva alerta: "+fresh[0].title:fresh.length+" nuevas alertas.";
+        announceAlerts(fresh);
       }
     },
     payload:()=>({snapshot:simulationSnapshot(),alerts:[...outbound.values()]})

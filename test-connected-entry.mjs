@@ -145,6 +145,7 @@ try {
   })();`;
   await cmd("Page.enable");
   await cmd("Page.addScriptToEvaluateOnNewDocument",{source:instrument});
+  await cmd("Emulation.setDeviceMetricsOverride",{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await navigate("?fixture=1#resumen");
   if(!await ev("!!window.__mockInitialized"))await ev(instrument);
   await until("!document.querySelector('#remote-form').hidden");
@@ -155,6 +156,11 @@ try {
     const selector="#event-"+area+"-puerta";
     await ev(`document.querySelector(${JSON.stringify(selector)}).click()`);
     await until(`JSON.parse(sessionStorage.getItem('fixture-wire')).alerts.some(x=>x.code==='door_open'&&x.area===${JSON.stringify(area)})`);
+    await until("!document.querySelector('#alert-notice').hidden");
+    assert.match(await ev("document.querySelector('#alert-notice-text').textContent"),/Puerta abierta/i);
+    await ev("document.querySelector('#alert-notice-dismiss').click()");
+    assert.equal(await ev("document.querySelector('#alert-notice').hidden"),true);
+
     assert.equal(await ev(`JSON.parse(sessionStorage.getItem('fixture-wire')).snapshot.data[${JSON.stringify(area)}].state.time`),minuteBefore);
   }
   const countDoor=(where="")=>ev(`JSON.parse(sessionStorage.getItem('fixture-wire')).alerts.filter(x=>x.code==='door_open'${where}).length`);
@@ -170,11 +176,22 @@ try {
   assert.equal(await countDoor(),4,"timer step doesn't replay the warning");
 
   assert.equal(await ev("document.querySelector('#push-toggle').hidden"),true,"owner does not enroll");
+  await cmd("Emulation.setDeviceMetricsOverride",{width:393,height:852,deviceScaleFactor:1,mobile:true});
   await navigate("?fixture=2#ca-room="+room+"."+viewer);
   if(!await ev("!!window.__mockInitialized"))await ev(instrument);
   await until("document.querySelector('#remote-status').textContent.includes('solo lectura')");
   assert.equal(await ev("document.querySelector('#run').disabled"),true);
   assert.equal(await ev("document.querySelector('#alerts').innerText.includes('Puerta abierta')"),true);
+  assert.equal(await ev("document.querySelector('#alert-notice').hidden"),true,"opening a viewer does not replay old notices");
+  await ev(`(() => {
+    const packet=JSON.parse(sessionStorage.getItem("fixture-wire"));
+    packet.revision++;
+    packet.alerts.push({...packet.alerts.find(a=>a.code==="door_open"),id:"fixture-new-viewer-door"});
+    sessionStorage.setItem("fixture-wire",JSON.stringify(packet));
+  })()`);
+  await until("!document.querySelector('#alert-notice').hidden");
+  assert.match(await ev("document.querySelector('#alert-notice-text').textContent"),/Puerta abierta/i);
+
   assert.equal(await ev("location.hash"),"");
   await until("!document.querySelector('#push-toggle').hidden && !document.querySelector('#push-toggle').disabled");
   await ev("document.querySelector('#push-toggle').click()");
