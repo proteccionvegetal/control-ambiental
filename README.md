@@ -15,18 +15,18 @@ Abrir `http://127.0.0.1:8080/`. No usar `file://`: el navegador no cargaría cor
 ## Archivos
 
 - `engine.js`: perfiles y motor por minuto; no accede a navegador ni equipos.
-- `app.js`: instancias independientes, reloj, controles, gráfico SVG y bandeja.
+- `panel-unificado.js`: instancias independientes, reloj, controles, gráfico SVG y bandeja.
 - `config.js`: `window.AMBIENTE_CONFIG = { profile, title, hub }`. `null` muestra todas las zonas; `invernadero`, `camara` u `oficina` muestra solo la zona elegida. `hub` es un enlace opcional al panel central.
-- `index.html`, `style.css`, `assets/`, `documentacion.html` y `guide.js`: presentación y guía.
+- `index.html`, `panel-unificado.css`, `assets/`, `documentacion.html` y `guide.js`: presentación y guía.
 - `manifest.webmanifest` y `sw.js`: instalación y caché sin conexión. Cambiar la versión de caché en un despliegue que actualice el contenido y conservar nombres relativos.
 
 ## Datos y persistencia
 
-Cada minuto simulado actualiza un estado independiente. El gráfico muestra las 91 muestras más recientes (incluye los extremos de una ventana de 90 minutos). Al cerrar o recargar se pierde el estado del motor; al reiniciar un ambiente se restablece solo ese ambiente. El panel central ejecuta los tres ambientes mientras está abierto y en marcha. El historial de avisos (hasta 120, mensajes fijos y tiempos sintéticos, sin datos ingresados por el usuario) se guarda de forma local, y el panel puede ver eventos de otros repositorios servidos bajo el mismo origen, mismo navegador y mismo perfil. Esto no es sincronización remota, manejo de incidentes de producción, ni push. Diferentes orígenes no comparten bandeja. Con el almacenamiento bloqueado se usa memoria de la pestaña.
+Cada minuto simulado actualiza un estado independiente. El gráfico muestra las 91 muestras más recientes (incluye los extremos de una ventana de 90 minutos). La app guarda localmente la pausa, velocidad, estados e historiales recientes. Las ventanas abiertas en el mismo navegador y perfil comparten estado y reloj mediante Web Locks y almacenamiento local. No avanza cerrada ni sincroniza entre dispositivos. Al reiniciar un ambiente se restablece solo ese ambiente. El panel central ejecuta los tres ambientes mientras está abierto y en marcha. El historial de avisos (hasta 120, mensajes fijos y tiempos sintéticos, sin datos ingresados por el usuario) se guarda de forma local, y el panel puede ver eventos de otros repositorios servidos bajo el mismo origen, mismo navegador y mismo perfil. Esto no es sincronización remota, manejo de incidentes de producción, ni push. Diferentes orígenes no comparten bandeja. Con el almacenamiento bloqueado se usa memoria de la pestaña.
 
 ## Validación manual
 
-1. En el panel central, pausá y pulsá «+1 min»; pasá por las tres zonas y comprobá que avanzaron sin reiniciar.
+1. En el panel central, pausá y pulsá «+1 min»; mirá los tres relojes y comprobá que avanzaron sin reiniciar.
 2. Activá/desactivá una perturbación, cambiá esquema y ajustá objetivo. Leé sus efectos después de avanzar.
 3. Filtrá avisos por zona y «Sin revisar»; marcá uno y comprobá que pase a «Revisadas».
 4. Abrí un despliegue individual: debe verse solo su zona. Si comparte origen con el panel central, comprobá que un aviso aparezca por el evento de almacenamiento.

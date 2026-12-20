@@ -1,6 +1,6 @@
 'use strict';
-const CACHE = 'control-ambiental-v3:' + self.registration.scope;
-const ASSETS = ['./','./index.html','./style.css','./app.js','./engine.js','./config.js','./guide.js','./manifest.webmanifest','./documentacion.html','./assets/icon.svg','./assets/hud-telemetria.svg','./assets/icon-192.png','./assets/icon-512.png'];
+const CACHE = 'control-ambiental-v4:' + self.registration.scope;
+const ASSETS = ['./','./index.html','./panel-unificado.css','./panel-unificado.js','./engine.js','./config.js','./guide.js','./manifest.webmanifest','./documentacion.html','./assets/icon.svg','./assets/icon-192.png','./assets/icon-512.png'];
 const URLS = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('control-ambiental-v') && key.endsWith(':' + self.registration.scope) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
@@ -12,4 +12,15 @@ self.addEventListener('fetch', e => {
     caches.open(CACHE).then(cache => cache.put(e.request, result)).catch(() => {});
     return response;
   }).catch(() => caches.match(e.request, { cacheName: CACHE })));
+});
+
+self.addEventListener('notificationclick', e=>{
+ e.notification.close();
+ const target=new URL('./#bandeja',self.registration.scope).href;
+ e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(async windows=>{
+   for(const c of windows) if(c.url.startsWith(self.registration.scope)){
+     await c.navigate(target); return c.focus();
+   }
+   return self.clients.openWindow(target);
+ }));
 });
