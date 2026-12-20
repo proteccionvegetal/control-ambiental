@@ -122,3 +122,25 @@ test('only the room owner can see the aggregate push status',async()=>{
   assert.equal((await f.call(status,{token:first.owner,method:'POST'})).status,405);
   assert.deepEqual(await (await f.call(status,{token:first.owner})).json(),{devices:0,last:null});
 });
+
+test('controller can request fixed actions, viewer cannot, and owner can revoke',async()=>{
+  const f=fixture(), room=await f.create();
+  const k=path(room,'controller'), commands=path(room,'commands');
+  assert.equal((await f.call(k,{token:room.viewer,method:'POST'})).status,403);
+  const granted=await f.call(k,{token:room.owner,method:'POST'});
+  assert.equal(granted.status,201);
+  const {token}=await granted.json();
+  const command={id:crypto.randomUUID(),type:'event',area:'invernadero',key:'puerta',value:true};
+  const send=(t,body=command)=>f.call(commands,{token:t,method:'POST',body});
+  assert.equal((await send(room.viewer)).status,403);
+  assert.equal((await send(token,{...command,key:'arbitrary'})).status,400);
+  assert.equal((await send(token)).status,202);
+  assert.equal((await send(token)).status,202);
+  assert.equal((await f.call(path(room),{token,method:'PUT',body})).status,403);
+  assert.equal((await f.call(commands,{token})).status,403);
+  assert.deepEqual(await (await f.call(commands,{token:room.owner})).json(),{commands:[command]});
+  assert.equal((await f.call(commands,{token:room.owner,method:'PUT',body:[command.id]})).status,200);
+  assert.deepEqual(await (await f.call(commands,{token:room.owner})).json(),{commands:[]});
+  assert.equal((await f.call(k,{token:room.owner,method:'DELETE'})).status,200);
+  assert.equal((await send(token)).status,401);
+});

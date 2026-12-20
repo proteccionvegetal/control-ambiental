@@ -44,7 +44,7 @@ export async function sendOnePush(env, subscription, alert, fetcher = fetch) {
 
 // Invoke only after the room has authenticated the linked viewer. Never accept subscriptions
 // without explicit opt-in. Expose no list endpoint and no arbitrary send endpoint.
-export async function putSubscription(storage, deviceId, input, optedIn, now = Date.now()) {
+export async function putSubscription(storage, deviceId, input, optedIn, now = Date.now(), role = 'viewer') {
   const sub = cleanSubscription(input, now);
   if (optedIn !== true || !isDeviceId(deviceId) || !sub) return 'invalid';
   return storage.transaction(async tx => {
@@ -52,7 +52,7 @@ export async function putSubscription(storage, deviceId, input, optedIn, now = D
     const other = active.filter(x => x.deviceId !== deviceId && x.subscription.endpoint !== sub.endpoint);
     if (other.length >= MAX_DEVICES) return 'limit';
     // registration UUID is generated with platform RNG; used only to avoid an expiry race.
-    await tx.put(STORE, [...other, { deviceId, registration: crypto.randomUUID(), subscription: sub }]);
+    await tx.put(STORE, [...other, { deviceId, registration: crypto.randomUUID(), subscription: sub, controller:role==='controller' }]);
     return 'saved';
   });
 }
@@ -66,6 +66,12 @@ export async function removeSubscription(storage, deviceId, registration = null)
   });
 }
 export async function clearSubscriptions(storage) { await storage.delete(STORE); }
+export async function clearControllerSubscriptions(storage) {
+  await storage.transaction(async tx=>{
+    const devices=(await tx.get(STORE)??[]).filter(d=>d.controller!==true);
+    await tx.put(STORE,devices);
+  });
+}
 export async function deliverySummary(storage, now = Date.now()) {
   const devices=(await storage.get(STORE) ?? []).filter(x=>cleanSubscription(x.subscription,now)).length;
   const last=await storage.get("ca:push:delivery:v1") ?? null;

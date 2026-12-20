@@ -1,8 +1,11 @@
 import { DIAL_START, DIAL_SWEEP, dialValue } from "./setpoint-dial.js?v=1";
 import { PROFILES, createState, step, setSetpoint, setMode, toggleEvent } from "./engine.js?v=door1";
-import { createRemoteSync } from "./remote-sync.js?v=sync2";
+import { createRemoteSync } from "./remote-sync.js?v=control1";
 import { wirePush,androidChrome } from "./push-client.js?v=diag1";
 let remoteSync=null, parking=null, remoteInbox=[], remoteSeen=new Set(), remoteKnown=new Set();
+let commandAcks=[];
+const isBlocked=()=>isViewer()&&!remoteSync?.canControl;
+const controlInput=(command,action)=>isViewer()?remoteSync?.sendCommand(command):transact(action);
 const outbound=new Map();
 const isViewer=()=>!!parking;
 const config = window.AMBIENTE_CONFIG || {};
@@ -125,7 +128,7 @@ function simulationSnapshot() {
     const {time,values,setpoints,mode,activeEvents,actuators,conditions,doorOpenCount}=state;
     return [id,{state:{time,values,setpoints,mode,activeEvents,actuators,conditions,doorOpenCount},history}];
   }));
-  return {running,speed,data};
+  return {running,speed,data,commandAcks};
 }
 function restore() {
   try { applySnapshot(JSON.parse(localStorage.getItem(stateKey) || "null")); }
@@ -135,6 +138,7 @@ function applySnapshot(saved) {
   try {
     if (!saved || !saved.data) return;
     if (typeof saved.running === "boolean") running=saved.running;
+    if(Array.isArray(saved.commandAcks))commandAcks=saved.commandAcks.filter(x=>typeof x==="string"&&/^[0-9a-f-]{36}$/.test(x)).slice(-32);
     if ([1,5,20].includes(saved.speed)) speed=saved.speed;
     if (Number.isFinite(saved.lastTickMs) && saved.lastTickMs>0) lastTickMs=Math.min(saved.lastTickMs,Date.now());
     for (const id of ids) {
@@ -576,23 +580,24 @@ function renderValues() {
       item.lastElementChild.textContent=on ? "● Encendido" : "○ Apagado";
     }
     view.mode.value=state.mode;
-    view.mode.disabled=isViewer();
+    view.mode.disabled=isBlocked();
     view.modeNote.textContent=state.mode==="histeresis" ? "Usa una banda alrededor del objetivo." : "Actúa al cruzar el límite elegido.";
     for(const c of p.controls) {
       const {input,out,arc,face}=view.controls[c.id];
       const value=state.setpoints[c.id], fraction=(value-c.min)/(c.max-c.min);
       const text=fmt(value,Number.isInteger(c.step)?0:1)+" "+c.unit;
-      input.disabled=isViewer();
-      face.classList.toggle("is-readonly",isViewer());
+      input.disabled=isBlocked();
+      face.classList.toggle("is-readonly",isBlocked());
       out.textContent=text;
       input.value=value;
       input.setAttribute("aria-valuetext",text);
       arc.setAttribute("stroke-dasharray",Math.max(0,fraction)*DIAL_SWEEP/3.6+" 100");
     }
-    for(const e of p.events) {view.events[e.id].disabled=isViewer();view.events[e.id].setAttribute("aria-checked",String(state.activeEvents.includes(e.id)));}
+    for(const e of p.events) {view.events[e.id].disabled=isBlocked();view.events[e.id].setAttribute("aria-checked",String(state.activeEvents.includes(e.id)));}
     view.reset.disabled=isViewer();
   }
-  for(const id of ["run","advance","speed"]) $(id).disabled=isViewer();
+  for(const id of ["run","speed"]) $(id).disabled=isBlocked();
+  $("advance").disabled=isViewer();
   for(const button of windowButtons.values()) button.disabled=isViewer()||!sharedLocally;
   renderStatus();
   renderOverview();
@@ -640,7 +645,10 @@ function initEnvironments() {
     }
     const modeLabel=el("label","Estrategia","control-mode"), mode=el("select");
     mode.add(new Option("Histéresis","histeresis")); mode.add(new Option("Umbral único","umbral"));
-    mode.addEventListener("change",()=>{const value=mode.value;transact(()=>setState(id,s=>setMode(s,value),"estrategia aplicada"));});
+    mode.addEventListener("change",()=>{
+      const value=mode.value;
+      controlInput({type:"mode",area:id,value},()=>setState(id,s=>setMode(s,value),"estrategia aplicada"));
+    });
     modeLabel.append(mode);view.mode=mode;
     const settings=addSection(card,"Control automático",modeLabel);
     view.modeNote=el("p",undefined,"muted");settings.append(view.modeNote);
@@ -659,7 +667,14 @@ function initEnvironments() {
       const circle={cx:50,cy:50,r:41,pathLength:100,transform:"rotate("+(DIAL_START-90)+" 50 50)"};
       svgNode(meter,"circle",{...circle,class:"setpoint-ring-track","stroke-dasharray":DIAL_SWEEP/3.6+" 100"});
       const arc=svgNode(meter,"circle",{...circle,class:"setpoint-ring-value","stroke-dasharray":"0 100"});
-      const commit=(value,message)=>transact(()=>setState(id,s=>setSetpoint(s,c.id,value),message));
+      let queuedTarget;
+      const commit=(value,message)=>{
+        if(!isViewer())return transact(()=>setState(id,s=>setSetpoint(s,c.id,value),message));
+        if(isBlocked())return;
+        clearTimeout(queuedTarget);
+        const room=remoteSync.room;
+        queuedTarget=setTimeout(()=>{if(remoteSync?.room===room && remoteSync.canControl)remoteSync.sendCommand({type:"target",area:id,key:c.id,value});},220);
+      };
       input.addEventListener("input",()=>commit(Number(input.value)));
       input.addEventListener("change",()=>commit(Number(input.value),c.label+" actualizada"));
       const point=e=>{
@@ -667,14 +682,14 @@ function initEnvironments() {
         return {x:e.clientX-rect.left-r,y:e.clientY-rect.top-rect.height/2,r};
       };
       face.addEventListener("pointerdown",e=>{
-        if(isViewer() || e.button!==0 || !e.isPrimary) return;
+        if(isBlocked() || e.button!==0 || !e.isPrimary) return;
         const {x,y,r}=point(e);
         if(Math.hypot(x,y)<r*.62 || Math.hypot(x,y)>r) return;
         face.setPointerCapture(e.pointerId);
         commit(dialValue(x,y,c.min,c.max,c.step));
       });
       face.addEventListener("pointermove",e=>{
-        if(isViewer() || !face.hasPointerCapture(e.pointerId)) return;
+        if(isBlocked() || !face.hasPointerCapture(e.pointerId)) return;
         const {x,y,r}=point(e);
         if(Math.hypot(x,y)<r*.3) return;
         const value=dialValue(x,y,c.min,c.max,c.step);
@@ -693,7 +708,10 @@ function initEnvironments() {
     const events=el("div",undefined,"events");
     for(const e of p.events) {
       const button=el("button",e.label,"lc-switch");button.type="button";button.setAttribute("role","switch");button.setAttribute("aria-label",e.label);button.setAttribute("aria-checked","false");button.id="event-"+id+"-"+e.id;
-      button.addEventListener("click",()=>transact(()=>setState(id,s=>toggleEvent(s,e.id),(sessions[id].state.activeEvents.includes(e.id)?"desactivado ":"activado ")+e.label)));
+      button.addEventListener("click",()=>{
+        const value=!sessions[id].state.activeEvents.includes(e.id);
+        controlInput({type:"event",area:id,key:e.id,value},()=>setState(id,s=>toggleEvent(s,e.id),(!sessions[id].state.activeEvents.includes(e.id)?"activado ":"desactivado ")+e.label));
+      });
       events.append(button);view.events[e.id]=button;
     }
     addSection(card,"Escenarios",events);
@@ -727,12 +745,12 @@ $("alert-zone").add(new Option("Todos los ambientes",""));
 for(const id of ids) $("alert-zone").add(new Option(labels[id],id));
 $("alert-scope").textContent="Alertas ficticias de los ambientes de este panel.";
 $("speed").value=String(speed);
-$("run").addEventListener("click",()=>transact(()=>{
+$("run").addEventListener("click",()=>controlInput({type:"run",value:!running},()=>{
   running=!running;lastTickMs=Date.now();persist(true);renderValues();
   feedback(running?"Avance automático reanudado en todos los ambientes.":"Todos los ambientes en pausa. Podés cambiar ajustes o avanzar un minuto a mano.");
 }));
 $("advance").addEventListener("click",()=>transact(()=>{lastTickMs=Date.now();advance(1,true);feedback("Avanzó un minuto en todos los ambientes.");}));
-$("speed").addEventListener("change",e=>{const value=Number(e.target.value);transact(()=>{
+$("speed").addEventListener("change",e=>{const value=Number(e.target.value);controlInput({type:"speed",value},()=>{
   speed=value;persist(true);renderValues();
   feedback("Velocidad ×"+speed+(running?".":". Se aplica al reanudar."));
 });});
@@ -826,24 +844,55 @@ function queueRemoteAlerts(entries) {
   while(outbound.size>120)outbound.delete(outbound.keys().next().value);
   remoteSync.changed(entries.some(item=>item.code==="door_open" || item.code==="corte"));
 }
+function applyRemoteCommands(commands) {
+  return transact(()=>{
+    const acknowledged=[];
+    for(const c of commands){
+      if(!c || typeof c.id!=="string" || !/^[0-9a-f-]{36}$/.test(c.id))continue;
+      if(commandAcks.includes(c.id)){acknowledged.push(c.id);continue;}
+      const profile=Object.hasOwn(PROFILES,c.area)?PROFILES[c.area]:null;
+      const valid=(c.type==="run" && typeof c.value==="boolean") ||
+        (c.type==="speed" && [1,5,20].includes(c.value)) ||
+        (c.type==="mode" && profile && ["histeresis","umbral"].includes(c.value)) ||
+        (c.type==="event" && profile?.events.some(e=>e.id===c.key) && typeof c.value==="boolean") ||
+        (c.type==="target" && profile?.controls.some(e=>e.id===c.key && Number.isFinite(c.value) && c.value>=e.min && c.value<=e.max));
+      if(!valid)continue;
+      commandAcks=[...commandAcks,c.id].slice(-32);
+      acknowledged.push(c.id);
+      if(c.type==="run"){running=c.value;lastTickMs=Date.now();}
+      else if(c.type==="speed")speed=c.value;
+      else if(c.type==="mode")setState(c.area,s=>setMode(s,c.value));
+      else if(c.type==="target")setState(c.area,s=>setSetpoint(s,c.key,c.value));
+      else if(c.type==="event" && sessions[c.area].state.activeEvents.includes(c.key)!==c.value)
+        setState(c.area,s=>toggleEvent(s,c.key));
+    }
+    if(acknowledged.length){persist(true);renderValues();feedback("Cambio recibido desde el celular.");}
+    return acknowledged;
+  });
+}
 function initRemote() {
   const section=$("remote-sync"), form=$("remote-form"), setup=$("remote-setup"), link=$("remote-link");
   if(!section || !hub || panelWindow)return;
   section.hidden=false;
   const clearLink=()=>{link.value="";link.hidden=true;};
-  let pushRole="local";
+  let pushRole="local",lastControl=false;
   const push=wirePush({
     remote:()=>remoteSync,
     button:$("push-toggle"),description:$("push-description"),warn:text=>{$("push-result").textContent=text;}
   });
   remoteSync=createRemoteSync({
     rememberViewer:androidChrome(),
-    paint({role,text,roomLabel,configured,canShare}) {
+    applyCommands:applyRemoteCommands,
+    commandFeedback:text=>{$("remote-control-status").hidden=false;$("remote-control-status").textContent=text;feedback(text);},
+    paint({role,text,roomLabel,configured,canShare,controlLinkActive,canControl}) {
       $("remote-status").textContent=text;
       $("remote-room").hidden=!roomLabel;
       $("remote-room").textContent=roomLabel?"Vínculo "+roomLabel+(role==="viewer"?" · Estado de la PC":" · Esta PC comparte los cambios"):"";
       form.hidden=!configured || role!=="local";
       $("remote-copy").hidden=!canShare;
+      $("remote-copy-control").hidden=!canShare;
+      $("remote-revoke-control").hidden=!controlLinkActive;
+      if(lastControl!==canControl){lastControl=canControl;queueMicrotask(renderValues);}
       $("remote-push-check").hidden=!canShare;
       if(!canShare){$("remote-push-status").hidden=true;$("remote-push-status").textContent="";}
       $("remote-stop").hidden=role==="local";
@@ -894,6 +943,12 @@ function initRemote() {
     $("remote-stop").disabled=true;
     try {
       if(pushRole==="viewer" && !await push.disable())return;
+      if(pushRole==="owner" && remoteSync.owner && !$("remote-revoke-control").hidden){
+        try{await remoteSync.revokeControl();}catch{
+          $("remote-detail").textContent="No pude retirar el control del celular. Reintentá antes de salir.";
+          return;
+        }
+      }
       outbound.clear();remoteSync.stop();
     } finally { $("remote-stop").disabled=false; }
   });
@@ -913,6 +968,21 @@ function initRemote() {
         "Sin envío. Si repetiste el aviso enseguida, esperá 15 segundos y volvé a probar.");
     }catch{if(room===remoteSync.room)status.textContent="No pude consultar los avisos. Si acabás de actualizar, probá de nuevo en un momento.";}
     finally{check.disabled=false;}
+  });
+  $("remote-copy-control").addEventListener("click",async()=>{
+    const button=$("remote-copy-control");button.disabled=true;
+    try{
+      const url=await remoteSync.grantControl();
+      try{await navigator.clipboard.writeText(url);$("remote-detail").textContent="Enlace privado de control copiado. Abrilo solo en tu celular.";}
+      catch{link.value=url;link.hidden=false;link.select();$("remote-detail").textContent="Copiá el enlace privado de control. Quien lo tenga puede cambiar la simulación.";}
+    }catch{$("remote-detail").textContent="No pude crear el enlace de control. Revisá la conexión de la PC y volvé a probar.";}
+    finally{button.disabled=false;}
+  });
+  $("remote-revoke-control").addEventListener("click",async()=>{
+    const button=$("remote-revoke-control");button.disabled=true;
+    try{await remoteSync.revokeControl();clearLink();$("remote-detail").textContent="Retiraste el control del celular. El enlace de solo lectura sigue funcionando.";}
+    catch{$("remote-detail").textContent="No pude retirar el control. Reintentá cuando vuelva la conexión.";}
+    finally{button.disabled=false;}
   });
   $("remote-copy").addEventListener("click",async()=>{
     const url=remoteSync.share();

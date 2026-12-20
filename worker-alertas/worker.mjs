@@ -1,6 +1,9 @@
 import { timingSafeEqual } from 'node:crypto';
-import { notifyNewAlert, publicVapidKey, putSubscription, removeSubscription, deliverySummary, recordDelivery } from './push.mjs';
+import { notifyNewAlert, publicVapidKey, putSubscription, removeSubscription, deliverySummary, recordDelivery, clearControllerSubscriptions } from './push.mjs';
 import { cleanAlert, isDeviceId } from './push-policy.mjs';
+import { cleanCommand, validId } from './commands.mjs';
+const CONTROL_QUEUE = "ca:control:queue:v1";
+const CONTROL_TTL = 45_000;
 const ID = /^[\w-]{22}$/;
 const TOKEN = /^[\w-]{43}$/;
 const LIMIT = 128 * 1024;
@@ -13,7 +16,7 @@ const random = n => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8
   .replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 const digest = async s => new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
 const bearer = req => /^Bearer ([\w-]{32,128})$/.exec(req.headers.get('Authorization') || '')?.[1];
-const parsePath = path => /^\/v1\/rooms\/([\w-]{22})\/(state|stream|push\/key|push\/status|push\/devices\/([0-9a-f-]{36}))$/.exec(path);
+const parsePath = path => /^\/v1\/rooms\/([\w-]{22})\/(state|stream|controller|commands|push\/key|push\/status|push\/devices\/([0-9a-f-]{36}))$/.exec(path);
 const obj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 function origin(req, env) { return req.headers.get('Origin') === (env.CONTROL_ORIGIN ?? ORIGIN); }
 function response(req, payload, status=200) {
@@ -108,7 +111,10 @@ export class ControlRoom {
     const hash=await digest(token);
     const owner=timingSafeEqual(new Uint8Array(cfg.owner),hash);
     const viewer=timingSafeEqual(new Uint8Array(cfg.viewer),hash);
-    return owner?'owner':viewer?'viewer':null;
+    if(owner)return 'owner';
+    if(viewer)return 'viewer';
+    return Array.isArray(cfg.controller)&&cfg.controller.length===32 &&
+      timingSafeEqual(new Uint8Array(cfg.controller),hash)?'controller':null;
   }
   async fetch(req){
     const url=new URL(req.url);
@@ -167,6 +173,8 @@ export class ControlRoom {
     const role=await this.role(bearer(req),cfg);
     if(!role)return fail(req,401,'unauthorized');
     if(path[2].startsWith('push/')) return this.pushSubscription(req,path,role);
+    if(path[2]==='controller')return this.controller(req,role);
+    if(path[2]==='commands')return this.commands(req,role,bearer(req));
     if(!['GET','PUT'].includes(req.method))return fail(req,405,'method');
     if(req.method==='GET')return response(req,(await this.storage.get('latest'))?.value ?? empty());
     if(role!=='owner')return fail(req,403,'read_only');
@@ -200,13 +208,70 @@ export class ControlRoom {
     }
     return response(req,{revision:value.value.revision});
   }
+  async controller(req,role){
+    if(role!=='owner')return fail(req,403,'owner_only');
+    if(!['POST','DELETE'].includes(req.method))return fail(req,405,'method');
+    const token=req.method==='POST'?random(32):null;
+    const hash=token?[...await digest(token)]:null;
+    const saved=await this.storage.transaction(async tx=>{
+      const current=await tx.get('auth');
+      if(!current || current.expires<=Date.now())return false;
+      if(hash)current.controller=hash; else delete current.controller;
+      await tx.put('auth',current);
+      await tx.put(CONTROL_QUEUE,[]);
+      return true;
+    });
+    if(!saved)return fail(req,401,'unauthorized');
+    await clearControllerSubscriptions(this.storage);
+    for(const ws of this.ctx.getWebSockets()){
+      if(ws.deserializeAttachment()?.kind==='controller')try{ws.close(1008,'control link replaced');}catch{}
+    }
+    if(!token)return response(req,{ok:true});
+    return response(req,{token},201);
+  }
+  async commands(req,role,token){
+    if(req.method==='POST'){
+      if(role!=='controller')return fail(req,403,'controller_only');
+      let raw;try{raw=await json(req,512);}catch(e){return fail(req,e,'invalid_command');}
+      const cmd=cleanCommand(raw);
+      if(!cmd)return fail(req,400,'invalid_command');
+      const hash=await digest(token);
+      const outcome=await this.storage.transaction(async tx=>{
+        const current=await tx.get('auth'), now=Date.now();
+        if(!current?.controller||current.expires<=now||!timingSafeEqual(new Uint8Array(current.controller),hash))return 'revoked';
+        const queue=(await tx.get(CONTROL_QUEUE)??[]).filter(x=>x.at+CONTROL_TTL>now);
+        if(queue.some(x=>x.cmd.id===cmd.id))return 'queued';
+        if(queue.filter(x=>x.at+1000>now).length>=5||queue.length>=32)return 'limited';
+        await tx.put(CONTROL_QUEUE,[...queue,{cmd,at:now}]);
+        return 'queued';
+      });
+      if(outcome==='revoked')return fail(req,401,'unauthorized');
+      if(outcome==='limited')return fail(req,429,'command_limit');
+      return response(req,{queued:true},202);
+    }
+    if(role!=='owner')return fail(req,403,'owner_only');
+    if(req.method==='GET'){
+      const now=Date.now();
+      const queue=(await this.storage.get(CONTROL_QUEUE)??[]).filter(x=>x.at+CONTROL_TTL>now);
+      return response(req,{commands:queue.map(x=>x.cmd)});
+    }
+    if(req.method!=='PUT')return fail(req,405,'method');
+    let ids;try{ids=await json(req,1536);}catch(e){return fail(req,e,'invalid_ack');}
+    if(!Array.isArray(ids)||ids.length>32||!ids.every(validId))return fail(req,400,'invalid_ack');
+    const seen=new Set(ids);
+    await this.storage.transaction(async tx=>{
+      const now=Date.now();
+      await tx.put(CONTROL_QUEUE,(await tx.get(CONTROL_QUEUE)??[]).filter(x=>x.at+CONTROL_TTL>now&&!seen.has(x.cmd.id)));
+    });
+    return response(req,{ok:true});
+  }
   async pushSubscription(req,path,role){
     if(path[2]==='push/status'){
       if(role!=='owner')return fail(req,403,'owner_only');
       if(req.method!=='GET')return fail(req,405,'method');
       return response(req,await deliverySummary(this.storage));
     }
-    if(role!=='viewer')return fail(req,403,'viewer_only');
+    if(!['viewer','controller'].includes(role))return fail(req,403,'viewer_only');
     if(path[2]==='push/key'){
       if(req.method!=='GET')return fail(req,405,'method');
       const publicKey=publicVapidKey(this.env);
@@ -224,7 +289,7 @@ export class ControlRoom {
     try{x=await json(req,3*1024);}catch(e){return fail(req,e,e===413?'payload_limit':'invalid_payload');}
     if(!obj(x) || Object.keys(x).length!==2 || x.optedIn!==true || !obj(x.subscription))
       return fail(req,400,'invalid_subscription');
-    const result=await putSubscription(this.storage,deviceId,x.subscription,x.optedIn);
+    const result=await putSubscription(this.storage,deviceId,x.subscription,x.optedIn,Date.now(),role);
     if(result==='limit')return fail(req,429,'device_limit');
     if(result!=='saved')return fail(req,400,'invalid_subscription');
     return response(req,{ok:true});
@@ -237,9 +302,9 @@ export class ControlRoom {
     let m;
     try{m=JSON.parse(message);}catch{}
     const role=obj(m) && Object.keys(m).length===1 && await this.role(m.token,await this.config());
-    if(role!=='viewer' && role!=='owner'){ws.close(1008,'authentication required');return;}
+    if(role!=='viewer' && role!=='owner' && role!=='controller'){ws.close(1008,'authentication required');return;}
     const current=(await this.storage.get('latest'))?.value??empty();
-    ws.serializeAttachment({role:'paired'});
+    ws.serializeAttachment(role==='controller'?{role:'paired',kind:role}:{role:'paired'});
     ws.send(JSON.stringify(current));
   }
   webSocketClose(ws,code){try{ws.close(code===1006?1000:code);}catch{}}

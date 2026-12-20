@@ -98,7 +98,7 @@ try {
   await navigate("");
   await until("document.querySelector('#lc-intro').open");
   await until("!document.querySelector('#lc-intro').open");
-  const room="R".repeat(22), owner="O".repeat(43), viewer="V".repeat(43);
+  const room="R".repeat(22), owner="O".repeat(43), viewer="V".repeat(43), controller="C".repeat(43);
   assert.equal(await ev("document.querySelector('#remote-form').hidden"),true);
   assert.equal(await ev("document.querySelector('#push-toggle').hidden"),true);
   assert.match(await ev("document.querySelector('#remote-status').textContent"),/backend no configurado/);
@@ -135,6 +135,14 @@ try {
         return Response.json({revision:data.revision});
       }
     }
+    if(u.pathname.endsWith("/controller") && auth==="Bearer "+"O".repeat(43))return Response.json({token:"C".repeat(43)});
+    if(u.pathname.endsWith("/commands")){
+      if(auth==="Bearer "+"O".repeat(43) && method==="GET")return Response.json({commands:JSON.parse(sessionStorage.getItem("fixture-control-queue")||"[]")});
+      if(auth==="Bearer "+"O".repeat(43) && method==="PUT"){sessionStorage.removeItem("fixture-control-queue");return Response.json({ok:true});}
+      if(auth==="Bearer "+"C".repeat(43) && method==="POST"){sessionStorage.setItem("fixture-command-request",opts.body);return Response.json({queued:true},{status:202});}
+      return Response.json({}, {status:403});
+    }
+    if(u.pathname.endsWith("/state") && method==="GET" && auth==="Bearer "+"C".repeat(43))return Response.json(saved());
     if(u.pathname.endsWith("/push/status") && auth==="Bearer "+"O".repeat(43))return Response.json({devices:0,last:null});
     if(auth!=="Bearer "+"V".repeat(43))return Response.json({}, {status:403});
     if(u.pathname.endsWith("/key"))return Response.json({publicKey:btoa(String.fromCharCode(...key)).replaceAll("+","-").replaceAll("/","_").replaceAll("=","")});
@@ -177,6 +185,11 @@ try {
   assert.equal(await countDoor(),4,"timer step doesn't replay the warning");
 
   assert.equal(await ev("document.querySelector('#push-toggle').hidden"),true,"owner does not enroll");
+  await ev("document.querySelector('#remote-copy-control').click()");
+  await until("!document.querySelector('#remote-revoke-control').hidden");
+  await ev(`sessionStorage.setItem("fixture-control-queue",JSON.stringify([{id:"123e4567-e89b-42d3-a456-426614174000",type:"target",area:"invernadero",key:"temperatura",value:29}]))`);
+  await until("Number(document.querySelector('#input-invernadero-temperatura').value)===29");
+  await until("JSON.parse(sessionStorage.getItem('fixture-wire')).snapshot.commandAcks.includes('123e4567-e89b-42d3-a456-426614174000')");
   await ev("document.querySelector('#remote-push-check').click()");
   await until("document.querySelector('#remote-push-status').textContent.includes('no tiene celulares')");
   await ev(`localStorage.setItem("lemar:control:push-device:v1",JSON.stringify({id:crypto.randomUUID(),room:"Z".repeat(22)}));sessionStorage.setItem("fixture-sub","yes");`);
@@ -227,5 +240,16 @@ try {
   await until("document.querySelector('#remote-status').innerText.includes('venció')");
   assert.equal(await ev("document.querySelector('#push-toggle').disabled"),true);
   assert.equal(await ev("document.querySelector('#run').disabled"),true);
+  await navigate("?fixture=controller#ca-control="+room+"."+controller);
+  await until("document.querySelector('#remote-status').textContent.includes('Control compartido')");
+  assert.equal(await ev("document.querySelector('#input-invernadero-temperatura').disabled"),false);
+  assert.equal(await ev("document.querySelector('#advance').disabled"),true);
+  await ev("document.querySelector('#event-camara-puerta').click()");
+  await until("!!sessionStorage.getItem('fixture-command-request')");
+  const requested=await ev("JSON.parse(sessionStorage.getItem('fixture-command-request'))");
+  assert.equal(requested.type,"event");
+  assert.equal(requested.area,"camara");
+  assert.equal(requested.key,"puerta");
+  assert.equal(requested.value,false);
   console.log("PASS: door warnings in 3 areas without clock advance, close/reopen semantics, no repeat on a step, populated viewer alert list, 401 expires room; blank-config local app, old route, branding and intro, owner sync and warning metadata, viewer read-only, Android-like permission+enrollment+unsubscribe via injected Chrome/FCM transport fakes.");
 } finally {ws?.close();app.kill("SIGTERM");server.close();}

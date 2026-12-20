@@ -7,6 +7,7 @@ const VIEWER_KEY = "lemar:ambiental:sync:viewer:v1";
 const ANDROID_VIEWER_KEY = "lemar:ambiental:sync:android-viewer:v1";
 const ROOM_LIFETIME = 24 * 60 * 60 * 1000;
 const CHANNEL_KEY = "ca-room";
+const CONTROL_KEY = "ca-control";
 const verified = value => value && ROOM.test(value.room || "") && TOKEN.test(value.token || "");
 function read(store,key) {
   try { const value=JSON.parse(window[store].getItem(key)); return verified(value) ? value : null; }
@@ -25,21 +26,25 @@ function origin() {
 // Consume only our fragment, before doing any remote work.
 export function takeInvitation(url,replace) {
   const hash=url.hash.slice(1);
-  if(!hash.startsWith(CHANNEL_KEY+"=")) return null;
+  const key=hash.startsWith(CONTROL_KEY+"=")?CONTROL_KEY:CHANNEL_KEY;
+  if(!hash.startsWith(key+"=")) return null;
   url.hash="";
   replace(url);
-  const [room,token,extra]=hash.slice(CHANNEL_KEY.length+1).split(".");
-  return !extra && verified({room,token}) ? {room,token} : null;
+  const [room,token,extra]=hash.slice(key.length+1).split(".");
+  return !extra && verified({room,token}) ? {room,token,...(key===CONTROL_KEY?{control:true}:{})} : null;
 }
-export function createRemoteSync({paint,enter,leave,receive,payload,rememberViewer=false,now=Date.now}) {
+export function createRemoteSync({paint,enter,leave,receive,payload,applyCommands=()=>[],commandFeedback=()=>{},rememberViewer=false,now=Date.now}) {
   const base=origin();
-  let role="local", auth=null, viewer="", socket=null, revision=-1, generation=0;
+  let role="local", auth=null, viewer="", controller="", socket=null, revision=-1, generation=0;
+  let nextCommandPoll=0, commandReading=false;
+  const waitingCommands=new Map();
   let busy=false, dirty=false, expedited=false, expired=false;
   let retryAt=0, pollAt=0, lastPacket=0, lastWrite=-Infinity, wsFailures=0, wsSeen=false;
   const startUrl=new URL(location.href);
-  const givenLink=startUrl.hash.startsWith("#"+CHANNEL_KEY+"=");
+  const givenLink=[CHANNEL_KEY,CONTROL_KEY].some(key=>startUrl.hash.startsWith("#"+key+"="));
   const invitation=takeInvitation(startUrl, url=>history.replaceState(history.state,"",url));
-  const update = text => paint({role,text,roomLabel:auth?.room?.slice(-5).toUpperCase()||"",configured:Boolean(base),canShare:role==="owner"&&!!viewer&&!expired});
+  let statusText="";
+  const update = text => {statusText=text;paint({role,text,roomLabel:auth?.room?.slice(-5).toUpperCase()||"",configured:Boolean(base),canShare:role==="owner"&&!!viewer&&!expired,controlLinkActive:role==="owner"&&!!controller&&!expired,canControl:role==="viewer"&&auth?.control===true&&!expired});};
   const endpoint = (suffix="") => base+"/v1/rooms"+suffix;
   const request = async (url,token,init={}) => {
     const headers={Authorization:"Bearer "+token};
@@ -54,9 +59,13 @@ export function createRemoteSync({paint,enter,leave,receive,payload,rememberView
     if(value.revision>revision && value.snapshot){
       if(receive(value,revision>0)===false){update("No pude leer los datos de esta PC. Actualizá Lemar Control en ambos dispositivos.");return;}
       revision=value.revision;
+      const confirmed=Array.isArray(value.snapshot.commandAcks)?value.snapshot.commandAcks:[];
+      for(const id of confirmed)if(waitingCommands.has(id)){
+        waitingCommands.delete(id);commandFeedback("Cambio aplicado en la PC.");
+      }
     }
     lastPacket=now();
-    update(revision>=0 ? "Viendo la simulación de la PC · solo lectura" : "Vinculado · esperando datos de la PC");
+    update(revision>=0 ? (auth?.control?"Control compartido · conectado con la PC":"Viendo la simulación de la PC · solo lectura") : "Vinculado · esperando datos de la PC");
   }
   function markExpired(){
     expired=true;
@@ -76,13 +85,13 @@ export function createRemoteSync({paint,enter,leave,receive,payload,rememberView
       if(rememberViewer && read("localStorage",ANDROID_VIEWER_KEY)?.room===auth?.room)save("localStorage",ANDROID_VIEWER_KEY,null);
     }
     if(role==="owner") save("sessionStorage",OWNER_KEY,null);
-    role="local"; auth=null; viewer=""; revision=-1; busy=false; dirty=false; expedited=false; expired=false; retryAt=0; pollAt=0; lastPacket=0;lastWrite=-Infinity;wsFailures=0;wsSeen=false;
+    role="local"; auth=null; viewer=""; controller=""; nextCommandPoll=0; commandReading=false; waitingCommands.clear(); revision=-1; busy=false; dirty=false; expedited=false; expired=false; retryAt=0; pollAt=0; lastPacket=0;lastWrite=-Infinity;wsFailures=0;wsSeen=false;
     update(base?"Demo local · sin vincular":"Solo local · backend no configurado");
   }
   function attachViewer(value) {
     if (!base) return;
     stop();
-    role="viewer"; auth={room:value.room,token:value.token};
+    role="viewer"; auth={room:value.room,token:value.token,...(value.control===true?{control:true}:{})};
     const until=Number.isSafeInteger(value.until) ? value.until : now()+ROOM_LIFETIME;
     save("sessionStorage",VIEWER_KEY,{...auth,until});
     if(rememberViewer)save("localStorage",ANDROID_VIEWER_KEY,{...auth,until,origin:base});
@@ -92,7 +101,8 @@ export function createRemoteSync({paint,enter,leave,receive,payload,rememberView
   function attachOwner(value) {
     role="owner";auth={room:value.room,token:value.token};
     viewer=TOKEN.test(value.viewer || "") ? value.viewer : "";
-    save("sessionStorage",OWNER_KEY,{...auth,viewer,origin:base});
+    controller=TOKEN.test(value.controller || "") ? value.controller : "";
+    save("sessionStorage",OWNER_KEY,{...auth,viewer,controller,origin:base});
     dirty=true;update("Publicando la simulación de esta PC…");tick();
   }
   async function activate(secret) {
@@ -112,6 +122,55 @@ export function createRemoteSync({paint,enter,leave,receive,payload,rememberView
     if(role!=="owner" || !viewer) return "";
     const url=new URL(location.href);url.search="";url.hash=CHANNEL_KEY+"="+auth.room+"."+viewer;
     return url.href;
+  }
+  async function grantControl() {
+    if(role!=="owner" || !auth || expired)throw Error("not-owner");
+    const version=generation;
+    if(!controller){
+      const result=await request(endpoint("/"+auth.room+"/controller"),auth.token,{method:"POST"});
+      if(version!==generation || !TOKEN.test(result?.token || ""))throw Error("control-link");
+      controller=result.token;
+      save("sessionStorage",OWNER_KEY,{...auth,viewer,controller,origin:base});
+      nextCommandPoll=0;update(statusText);
+    }
+    const url=new URL(location.href);url.search="";url.hash=CONTROL_KEY+"="+auth.room+"."+controller;
+    return url.href;
+  }
+  async function revokeControl() {
+    if(role!=="owner" || !auth || expired)throw Error("not-owner");
+    const version=generation;
+    await request(endpoint("/"+auth.room+"/controller"),auth.token,{method:"DELETE"});
+    if(version!==generation)return;
+    controller="";
+    save("sessionStorage",OWNER_KEY,{...auth,viewer,controller,origin:base});
+    update(statusText);
+  }
+  async function sendCommand(command){
+    if(role!=="viewer" || !auth?.control || expired || revision<0)return commandFeedback("Todavía no hay conexión con la PC.");
+    const id=crypto.randomUUID(), version=generation;
+    if(waitingCommands.size>=8)return commandFeedback("Esperá a que la PC confirme los cambios anteriores.");
+    waitingCommands.set(id,now());
+    commandFeedback("Cambio enviado; esperando confirmación de la PC…");
+    try{await request(endpoint("/"+auth.room+"/commands"),auth.token,{method:"POST",body:JSON.stringify({...command,id})});}
+    catch(e){
+      if(version!==generation)return;
+      waitingCommands.delete(id);
+      if(e.status===401)markExpired();
+      commandFeedback(e.status===429?"Vas muy rápido. Probá de nuevo cuando se apliquen los cambios.":"No se pudo enviar el cambio a la PC.");
+    }
+  }
+  async function readCommands(timestamp){
+    if(!controller || commandReading || timestamp<nextCommandPoll)return;
+    commandReading=true;nextCommandPoll=timestamp+2600;
+    const version=generation, url=endpoint("/"+auth.room+"/commands"), token=auth.token;
+    try{
+      const {commands}=await request(url,token);
+      if(version!==generation || !controller || !Array.isArray(commands) || !commands.length)return;
+      const ids=await applyCommands(commands.slice(0,32));
+      if(version!==generation || !Array.isArray(ids) || !ids.length)return;
+      await request(url,token,{method:"PUT",body:JSON.stringify(ids)});
+    }catch(e){if(e.status===401&&version===generation)markExpired();}
+    finally{if(version===generation)commandReading=false;}
   }
   function connect() {
     if(socket || now()<retryAt || wsFailures>=3) return;
@@ -135,6 +194,11 @@ export function createRemoteSync({paint,enter,leave,receive,payload,rememberView
     if(!base || role==="local" || expired)return;
     const timestamp=now(),version=generation;
     if(role==="viewer") {
+      const overdue=[...waitingCommands].filter(([,at])=>timestamp-at>12000);
+      if(overdue.length){
+        for(const [id] of overdue)waitingCommands.delete(id);
+        commandFeedback("La PC todavía no confirmó. Revisá que el tablero siga abierto antes de repetir.");
+      }
       connect();
       const liveSocket=socket?.readyState===WebSocket.OPEN && wsSeen;
       if(!liveSocket && lastPacket && timestamp-lastPacket>9000) update("Sin conexión · mostrando el último estado recibido");
@@ -146,6 +210,7 @@ export function createRemoteSync({paint,enter,leave,receive,payload,rememberView
         .finally(()=>{if(version===generation)busy=false;});
       return;
     }
+    void readCommands(timestamp);
     if(!dirty || busy || timestamp<retryAt || timestamp-lastWrite<(expedited?1100:2600))return;
     busy=true;dirty=false;expedited=false;lastWrite=timestamp;
     request(stateURL(),auth.token,{method:"PUT",body:JSON.stringify(payload())})
@@ -168,7 +233,7 @@ export function createRemoteSync({paint,enter,leave,receive,payload,rememberView
     if(event.key!==ANDROID_VIEWER_KEY || role==="owner")return;
     const linked=read("localStorage",ANDROID_VIEWER_KEY);
     if(linked?.origin===base && Number.isSafeInteger(linked.until) && linked.until>now()){
-      if(!auth || linked.room!==auth.room || linked.token!==auth.token)attachViewer(linked);
+      if(!auth || linked.room!==auth.room || linked.token!==auth.token || linked.control!==auth.control)attachViewer(linked);
     }else if(role==="viewer"){
       stop();
       update("Se cerró el vínculo de este Android. Abrí el enlace de la PC para conectarte.");
@@ -187,5 +252,5 @@ export function createRemoteSync({paint,enter,leave,receive,payload,rememberView
     if(!base || role!=="owner" || !auth || expired)throw Error("not-owner");
     return request(endpoint("/"+auth.room+"/push/status"),auth.token);
   }
-  return {activate,stop,share,pushRequest,pushStatus,get room(){return auth?.room || ""},get configured(){return Boolean(base)},get expired(){return expired},changed:(urgent=false)=>{dirty=true;expedited ||= urgent;if(urgent)tick();},get owner(){return role==="owner";}};
+  return {activate,stop,share,pushRequest,pushStatus,grantControl,revokeControl,sendCommand,get canControl(){return role==="viewer"&&auth?.control===true&&!expired;},get room(){return auth?.room || ""},get configured(){return Boolean(base)},get expired(){return expired},changed:(urgent=false)=>{dirty=true;expedited ||= urgent;if(urgent)tick();},get owner(){return role==="owner";}};
 }
