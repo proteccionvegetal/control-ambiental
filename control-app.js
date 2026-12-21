@@ -382,69 +382,656 @@ function initProfile(){
       const side=Math.min(picture.width,picture.height); if(!side)throw Error("El archivo no contiene una imagen válida.");
       canvas.getContext("2d").drawImage(picture,(picture.width-side)/2,(picture.height-side)/2,side,side,0,0,160,160);
       const photo=canvas.toDataURL("image/webp",0.82);if(!validProfilePhoto(photo))throw Error("No se pudo preparar la foto.");
-      photoDraft=photo;paintAvatars();$("profile-fee…19165 tokens truncated…nApp:
-  mostrar objetivo pedido y objetivo aplicado por separado
-  si falta confirmación: mostrar pendiente o sin conexión</code></pre>
-      </details>
-    </section>
-    <div class="lc-circuit-filters">
-      <label>Ambiente <select id="lc-circuit-area"></select></label>
-      <label>Señal para seguir <select id="lc-circuit-signal"></select></label>
-    </div>
-    <div id="lc-circuit-flow" class="lc-circuit-flow"></div>
-    <div id="lc-circuit-live-rules"></div>
-    <p class="muted lc-circuit-note">El estado de la salida refleja el último cálculo del motor. Si pausaste la simulación, avanzá un minuto para recalcularla; un corte simulado apaga las salidas en el siguiente paso.</p>
-  </div>
-  <div id="lc-circuit-report" role="tabpanel" aria-labelledby="lc-circuit-tab-report" hidden>
-    <div class="lc-circuit-tools"><button id="lc-circuit-print" type="button">Imprimir / guardar PDF</button><button id="lc-circuit-download" type="button">Descargar datos JSON</button></div>
-    <div id="lc-circuit-report-body"></div>
-  </div>
-</section>
-<section id="historial" class="panel lc-history" aria-labelledby="lc-h-title">
- <header class="section-top"><div><span class="eyebrow">REGISTRO AMBIENTAL · SIMULACIÓN</span><h2 id="lc-h-title">Historial y ciclos de cultivo</h2></div></header>
- <p class="muted">Usa el calendario virtual del simulador, no mediciones de sensores reales. Las lecturas y los ciclos se guardan en este navegador. No se rellenan los días sin datos.</p>
- <form id="lc-h-form" class="lc-h-form">
-   <div class="lc-h-fields">
-    <label>Ambiente<select id="lc-h-zone"></select></label>
-    <label>Variable<select id="lc-h-metric"></select></label>
-    <label>Agrupar por<select id="lc-h-group"><option value="day">Día</option><option value="month">Mes</option><option value="year">Año</option><option value="cycle">Ciclo completo</option></select></label>
-    <label>Desde<input type="date" id="lc-h-from" required></label>
-    <label>Hasta<input type="date" id="lc-h-to" required></label>
-   </div>
-   <details class="lc-h-cycle" open><summary>Ciclo de cultivo y rangos</summary>
-    <div class="lc-h-fields">
-     <label>Ciclo guardado<select id="lc-h-cycle"></select></label>
-     <label>Cultivo / nombre del ciclo<input id="lc-h-name" maxlength="80" placeholder="Ej.: Maíz · primavera"></label>
-     <label>Etapa (opcional)<input id="lc-h-stage" maxlength="80" placeholder="Ej.: VE a V3"></label>
-     <label>Límite inferior<input type="number" step="any" inputmode="decimal" id="lc-h-low"></label>
-     <label>Límite superior<input type="number" step="any" inputmode="decimal" id="lc-h-high"></label>
-    </div>
-    <p class="muted">Los límites son opcionales y se guardan para cada variable. Unidad actual: <strong id="lc-h-unit"></strong>. Cargá los valores de tu protocolo; la app no supone rangos agronómicos.</p>
-    <button id="lc-h-save" type="button">Guardar ciclo</button>
-   </details>
-   <div class="lc-h-actions"><button type="submit" id="lc-h-apply">Graficar y analizar</button><button type="button" id="lc-h-today">Últimos 30 días simulados</button></div>
- </form>
- <p id="lc-h-error" class="lc-h-notice" role="status"></p>
- <p id="lc-h-status" class="muted" aria-live="polite"></p>
- <div id="lc-h-data" class="lc-h-data"></div>
- <div id="lc-h-legend" class="lc-h-legend" hidden><span>Mínima</span><span>Media</span><span>Máxima</span></div>
- <div id="lc-h-plot" class="lc-h-plot"></div>
- <p id="lc-h-analysis" class="muted"></p>
- <details id="lc-h-table" class="lc-h-table" hidden><summary>Ver tabla de valores</summary><div class="lc-h-scroll">
-  <table><thead><tr><th scope="col">Período</th><th scope="col">Mínima</th><th scope="col">Media</th><th scope="col">Máxima</th><th scope="col">Lecturas</th><th scope="col">Días con datos</th></tr></thead><tbody id="lc-h-rows"></tbody></table>
- </div></details>
- <details class="lc-h-method"><summary>Cómo se calcula</summary><p class="muted">La media es el promedio de las lecturas disponibles, no el promedio de la mínima y la máxima. Los cortes de día, mes y año siguen el calendario virtual. Si reiniciás un ambiente, el registro anterior queda y la nueva corrida empieza en un nuevo día virtual. Se conservan hasta cinco años simulados por ambiente; vincular otro dispositivo no copia este historial.</p></details>
-</section>
-<div class="layout">
-<section class="panel trend" id="curvas" aria-labelledby="trend-title"><div class="section-top"><div><span class="eyebrow">TELEMETRÍA</span><h2 id="trend-title">Todas las curvas</h2></div><a href="#camaras">Ir a cámaras</a></div><p id="chart-note" class="muted">Hasta 90 minutos simulados. Cada variable conserva su propia escala y unidad.</p><div id="chart"></div></section>
-<section class="panel camera-panel" id="camaras" aria-labelledby="camera-title"><div class="section-top"><div><span class="eyebrow">VISTA REMOTA · DEMO</span><h2 id="camera-title">Cámaras</h2></div></div><p class="muted">Vistas ilustradas. No son video en vivo: no hay cámaras conectadas ni grabación.</p><div id="camera-grid" class="camera-grid"></div></section>
-<section class="panel inbox" id="bandeja" aria-labelledby="inbox-title"><div class="section-top"><div><span class="eyebrow">BANDEJA</span><h2 id="inbox-title">Alertas <span id="unread" class="badge" aria-label="no leídas">0</span></h2></div><div class="alert-filters"><select id="alert-zone" aria-label="Filtrar por ambiente" hidden></select><select id="alert-status" aria-label="Filtrar por estado"><option value="all">Todas</option><option value="new">Sin revisar</option><option value="seen">Revisadas</option></select><button id="ack-all" type="button">Marcar visibles como revisadas</button></div></div><p class="muted" id="alert-scope"></p><div class="device-actions"><button id="device-alerts" class="lc-switch" type="button" role="switch" aria-label="Avisos del dispositivo" aria-checked="false">Avisos del dispositivo</button><button id="device-test" type="button" disabled>Probar aviso</button></div><p id="device-note" class="muted" role="status">Los avisos locales requieren usar este dispositivo. Para recibirlos en otro, usá Vínculo PC y celular.</p><ol id="alerts" class="alerts"></ol><p id="new-announcement" class="visually-hidden" aria-live="polite"></p></section>
-</div></main></div><aside id="alert-notice" class="alert-notice" aria-label="Aviso reciente" hidden><div class="alert-notice-copy"><span id="alert-notice-label"></span><strong id="alert-notice-text"></strong></div><a id="alert-notice-inbox" href="#bandeja">Ver alertas</a><button id="alert-notice-dismiss" type="button" aria-label="Cerrar aviso">×</button></aside><dialog id="profile-dialog" aria-labelledby="profile-title"><header class="profile-head"><div><span class="eyebrow">PERSONALIZACIÓN</span><h2 id="profile-title">Mi perfil</h2></div><button id="profile-close" type="button" aria-label="Cerrar perfil">Cerrar</button></header><p class="muted">El nombre, la foto y el color se guardan solo en este navegador. Este perfil no inicia sesión ni concede permisos.</p><form id="profile-form"><div class="photo-editor"><span class="avatar"><img alt="" data-profile-photo hidden><span data-profile-initials>LC</span></span><div><label for="profile-upload">Foto de perfil (opcional)</label><input id="profile-upload" type="file" accept="image/jpeg,image/png,image/webp"><button id="profile-remove" type="button">Quitar foto</button></div></div><label class="profile-field">Nombre visible<input id="profile-name" maxlength="42" autocomplete="nickname" placeholder="Operador local"></label><label class="profile-field">Área o etiqueta<input id="profile-area" maxlength="38" placeholder="Ej.: Invernadero"></label><fieldset class="theme-picker"><legend>Color del tablero</legend><div><button type="button" data-color="jade" aria-pressed="false"><i></i>Jade</button><button type="button" data-color="lima" aria-pressed="false"><i></i>Lima</button><button type="button" data-color="cian" aria-pressed="false"><i></i>Cian</button><button type="button" data-color="ambar" aria-pressed="false"><i></i>Naranja neón</button><button type="button" data-color="violeta" aria-pressed="false"><i></i>Violeta</button><button type="button" data-color="fucsia" aria-pressed="false"><i></i>Fucsia</button></div></fieldset><p id="profile-feedback" class="muted" role="status"></p><button id="profile-save" type="submit">Guardar perfil</button></form></dialog>
-<footer><span>TAGO SISTEM · SIMULACIÓN AMBIENTAL</span><a href="./documentacion.html">Cómo funciona</a></footer>
-<dialog id="install-help" aria-labelledby="install-title"><header class="profile-head"><div><span class="eyebrow">ACCESO DIRECTO</span><h2 id="install-title">Instalar Tago Sistem</h2></div><button id="install-close" type="button" aria-label="Cerrar ayuda de instalación">Cerrar</button></header><p id="install-note" class="muted">Si el navegador no abre la instalación automáticamente, usá su menú:</p><ul id="install-manual" class="install-manual"><li><strong>Chrome en PC:</strong> ⋮ → Transmitir, guardar y compartir → Instalar página como app.</li><li><strong>Edge en PC:</strong> ⋯ → Aplicaciones → Instalar este sitio como una aplicación.</li><li><strong>Chrome en Android:</strong> ⋮ → Agregar a la pantalla principal → Instalar.</li><li><strong>Safari en iPhone:</strong> Compartir → Agregar a pantalla de inicio.</li></ul><p class="muted">Si ya la instalaste en Windows, buscá Tago Sistem en el menú Inicio.</p></dialog><noscript>Activá JavaScript para usar el simulador.</noscript>
-<script src="./config.js?v=tago1"></script>
-<script src="./brand-intro.js?v=consola1" defer></script>
-<script src="./sync-origin.js?v=door1"></script>
-<script type="module" src="./control-app.js?v=tago1"></script>
-</body>
-</html>
+      photoDraft=photo;paintAvatars();$("profile-feedback").textContent="Foto lista. Confirmá con Guardar perfil.";
+    }catch(e){if(seq===photoRevision)$("profile-feedback").textContent=e instanceof DOMException?"No se pudo abrir la foto.":(e.message||"No se pudo abrir la foto.");}
+    finally{picture?.close();if(seq===photoRevision)$("profile-save").disabled=false;}
+  });
+  $("profile-form").addEventListener("submit",e=>{
+    e.preventDefault();
+    operator.name=cleanText($("profile-name").value,42);operator.area=cleanText($("profile-area").value,38);
+    operator.photo=photoDraft;const stored=saveProfile();paintProfile();dialog.close();
+    feedback(stored?"Perfil local actualizado.":"Perfil actualizado solo para esta ventana. No se pudo guardar.");
+  });
+  addEventListener("storage",e=>{if(e.key===profileKey){operator=loadProfile();if(!dialog.open)photoDraft=operator.photo;paintProfile();}});
+  paintProfile();
+}
+const ringViews=[];
+function initOverview(){
+ const meter=document.createElementNS(svgNS,"svg");
+ meter.setAttribute("viewBox","0 0 110 110");meter.setAttribute("role","img");
+ for(const [i,id] of ids.entries()){
+   const r=47-i*10;
+   svgNode(meter,"circle",{cx:55,cy:55,r,class:"overview-track"});
+   ringViews.push({id,node:svgNode(meter,"circle",{cx:55,cy:55,r,class:"overview-arc overview-arc-"+i,pathLength:100,transform:"rotate(-90 55 55)"})});
+ }
+ svgNode(meter,"circle",{cx:55,cy:55,r:5,class:"overview-center"});
+ $("overview-rings").append(meter);
+ $("summary-metrics").textContent=ids.reduce((n,id)=>n+PROFILES[id].metrics.length,0);
+}
+function renderOverview(){
+ let active=0,total=0;
+ const captions=[];
+ for(const {id,node} of ringViews){
+  const m=PROFILES[id].actuators;const n=m.filter(a=>sessions[id].state.actuators[a.id]).length;
+  active+=n;total+=m.length;
+  node.setAttribute("stroke-dasharray",(100*n/m.length)+" 100");
+  captions.push(labels[id]+": "+n+" de "+m.length);
+ }
+ if(ringViews.length)$("overview-rings").firstElementChild.setAttribute("aria-label",captions.join(" · "));
+ $("summary-actuators").textContent=active+" / "+total;
+ $("summary-cameras").textContent=ids.filter(id=>!sessions[id].state.activeEvents.includes("corte")).length+" / "+ids.length;
+}
+function initVisualEffects(){
+ if(location.hash==="#windows"&&!panelWindow) $("windows").open=true;
+ document.querySelector('.rail a[href="#windows"]')?.addEventListener("click",()=>{$("windows").open=true;});
+ if(!("IntersectionObserver" in window))return;
+ const reveal=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("section-enter");reveal.unobserve(e.target);}}),{threshold:.04});
+ document.querySelectorAll(".environment,.quick-card,#curvas,#camaras,#bandeja").forEach(x=>reveal.observe(x));
+}
+const chartCards = [];
+const cameraCards = [];
+function initCharts() {
+  for (const id of ids) {
+    const group = el("section", undefined, "curve-group");
+    group.dataset.env = id;
+    if (hub) group.append(el("h3", labels[id]));
+    const grid = el("div", undefined, "curve-grid");
+    for (const metric of PROFILES[id].metrics) {
+      const card = el("article", undefined, "curve-card");
+      const heading = el("div", undefined, "curve-heading");
+      const value = el("strong");
+      heading.append(el("h4", metric.label), value);
+      const chart = el("div", undefined, "chart");
+      chart.tabIndex=0;
+      chart.setAttribute("role","group");
+      chart.setAttribute("aria-label",metric.label+"; usá las flechas para recorrer las lecturas");
+      const cursor=el("output",undefined,"curve-cursor");cursor.hidden=true;
+      const trace={id,metric,value,chart,cursor,selection:null};
+      chart.addEventListener("pointermove",e=>{
+        if(e.pointerType==="touch")return;
+        const rect=chart.getBoundingClientRect(), points=sessions[id].history;
+        const start=points[0].time,end=Math.max(start+10,points.at(-1).time);
+        const ratio=Math.min(1,Math.max(0,((e.clientX-rect.left)*290/Math.max(1,rect.width)-8)/226));
+        const time=start+(end-start)*ratio;
+        trace.selection=points.reduce((best,point)=>Math.abs(point.time-time)<Math.abs(best-time)?point.time:best,points[0].time);
+        requestChart();
+      });
+      chart.addEventListener("pointerleave",()=>{if(document.activeElement!==chart){trace.selection=null;requestChart();}});
+      chart.addEventListener("blur",()=>{trace.selection=null;requestChart();});
+      chart.addEventListener("keydown",e=>{
+        if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;
+        e.preventDefault();
+        const points=sessions[id].history;
+        const i=trace.selection===null?points.length-1:Math.max(0,points.findIndex(x=>x.time===trace.selection));
+        const j=e.key==="Home"?0:e.key==="End"?points.length-1:Math.max(0,Math.min(points.length-1,i+(e.key==="ArrowLeft"?-1:1)));
+        trace.selection=points[j].time;requestChart();
+      });
+      card.append(heading, chart);
+      grid.append(card);
+      chartCards.push(trace);
+    }
+    group.append(grid);
+    $("chart").append(group);
+  }
+}
+function renderChart() {
+  if(panelWindow && panelWindow!=="curvas") return;
+  for (const {id, metric:m, chart, value,cursor,selection} of chartCards) {
+    const {history, state} = sessions[id];
+    const decimals = m.decimals || 0;
+    const width=290, height=126, left=8, right=width-56, top=12, bottom=height-24;
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Curva de " + m.label + " · " + labels[id]);
+    const current = state.values[m.id];
+    value.textContent = Number.isFinite(current) ? fmt(current, decimals) + (m.unit ? " " + m.unit : "") : "—";
+    const start = history[0].time;
+    const end = Math.max(history[history.length-1].time, start + 10);
+    const x = t => left + (t-start)/(end-start)*(right-left);
+    const points = history.filter(p => Number.isFinite(p.values[m.id]));
+    const readings = points.map(p => p.values[m.id]);
+    const low = readings.length ? Math.min(...readings) : m.min;
+    const high = readings.length ? Math.max(...readings) : m.max;
+    const pad = Math.max((high-low)*.12, m.id === "luz" ? 100 : m.id === "consumo" ? 20 : 1);
+    const min = Math.max(m.min, Math.floor(low-pad)), max = Math.max(min+1, Math.ceil(high+pad));
+    const y = val => bottom - (val-min)/(max-min)*(bottom-top);
+    for (let i=0;i<=2;i++) {
+      const n = min+(max-min)*i/2, gy = y(n);
+      svgNode(svg,"line",{x1:left,y1:gy,x2:right,y2:gy,class:"grid"});
+      svgNode(svg,"text",{x:right+5,y:gy+4},fmt(n, Number.isInteger(n)?0:1));
+    }
+    for (let i=0;i<=2;i++) {
+      const gx = left + (right-left)*i/2;
+      svgNode(svg,"line",{x1:gx,y1:top,x2:gx,y2:bottom,class:"grid"});
+      svgNode(svg,"text",{x:gx,y:height-6,"text-anchor":i===0?"start":i===2?"end":"middle"},shortClock(Math.round(start+(end-start)*i/2)));
+    }
+    if (points.length) {
+      const area=points.map(p=>x(p.time)+","+y(p.values[m.id])).join(" ");
+      svgNode(svg,"polygon",{class:"curve-area",points:x(points[0].time)+","+bottom+" "+area+" "+x(points.at(-1).time)+","+bottom});
+      if (m.id==="consumo") for(const sample of points.slice(-16)) svgNode(svg,"line",{class:"curve-bar",x1:x(sample.time),x2:x(sample.time),y1:bottom,y2:y(sample.values[m.id])});
+      svgNode(svg,"polyline",{class:"trace",points:points.map(p => x(p.time)+","+y(p.values[m.id])).join(" ")});
+      const last=points[points.length-1];
+      svgNode(svg,"circle",{class:"dot",cx:x(last.time),cy:y(last.values[m.id]),r:3.5});
+    }
+    const focused=selection===null?null:points.find(p=>p.time===selection);
+    cursor.hidden=!focused;
+    if(focused){
+      const line=x(focused.time);
+      svgNode(svg,"line",{class:"curve-guide",x1:line,x2:line,y1:top,y2:bottom});
+      svgNode(svg,"circle",{class:"dot",cx:line,cy:y(focused.values[m.id]),r:4});
+      const message=shortClock(focused.time)+" · "+fmt(focused.values[m.id],decimals)+(m.unit?" "+m.unit:"");
+      if(cursor.textContent!==message)cursor.textContent=message;
+    }
+    chart.replaceChildren(svg,cursor);
+  }
+}
+const scenes = {
+  invernadero: "M8 103H292M20 103V61L75 19H225L280 61V103M20 61H280M75 19L55 61V103M225 19L245 61V103M150 19V103M34 94L79 72H221L267 94M85 100L108 72M216 100L192 72M124 100L134 72M177 100L166 72",
+  camara: "M15 104H285M30 104V21H270V104M65 24V94H236V24M65 47H236M65 70H236M85 40V30H117V40ZM134 40V30H166V40ZM183 40V30H215V40ZM85 64V54H117V64ZM134 64V54H166V64ZM183 64V54H215V64ZM85 87V77H117V87ZM134 87V77H166V87ZM183 87V77H215V87Z",
+  oficina: "M15 103H285M26 99V21H274V99M45 34H113V67H45ZM79 34V67M140 80H240M148 81V103M232 81V103M173 49H218V71H173ZM195 72V79M78 102V81H105V102M131 21V72"
+};
+function initCameras() {
+  for (const id of ids) {
+    const card = el("article", undefined, "camera-card");
+    const heading = el("div", undefined, "camera-heading");
+    const badge = el("strong", "", "camera-state");
+    heading.append(el("h3", labels[id]), badge);
+    const view = el("div", undefined, "camera-view");
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 300 120");
+    svg.setAttribute("aria-hidden", "true");
+    svgNode(svg,"path",{d:scenes[id]});
+    view.append(svg);
+    const empty = el("span", "Sin señal simulada");
+    empty.hidden = true;
+    view.append(empty);
+    const info = el("p", "", "camera-meta");
+    card.dataset.env = id;
+    card.append(heading, view, info);
+    $("camera-grid").append(card);
+    cameraCards.push({id, card, svg, badge, info, empty});
+  }
+}
+function renderCameras() {
+  if(panelWindow && panelWindow!=="camaras") return;
+  for (const {id, card, svg, badge, info, empty} of cameraCards) {
+    const state = sessions[id].state;
+    const noSignal = state.activeEvents.includes("corte");
+    card.dataset.signal = noSignal ? "off" : "on";
+    card.dataset.light = state.values.luz < (id === "oficina" ? 100 : 3000) ? "low" : "normal";
+    empty.hidden = !noSignal;
+    svg.classList.toggle("no-signal", noSignal);
+    badge.textContent = noSignal ? "Sin señal" : running ? "Simulada" : "En pausa";
+    info.textContent = clock(state.time) + " · " + (noSignal ? "Corte eléctrico de prueba" : state.activeEvents.includes("puerta") ? "Puerta abierta" : "Vista del ambiente");
+  }
+}
+function requestChart() {
+  if (chartNeedsFrame) return;
+  chartNeedsFrame = true;
+  requestAnimationFrame(() => { chartNeedsFrame = false; renderChart(); });
+}
+function renderValues() {
+  circuitView?.update();
+  topologyView?.update();
+  const pageClock=simulationClock(sessions[ids[0]].state.time);
+  $("lc-clock-hour").textContent=pageClock.hour; $("lc-clock-minute").textContent=pageClock.minute;
+  $("lc-clock-day").textContent="DÍA "+pageClock.day; $("lc-clock-face").setAttribute("aria-label",labels[ids[0]]+": día "+pageClock.day+", "+pageClock.hour+":"+pageClock.minute+" simuladas");
+  $("lc-clock-zone").textContent=labels[ids[0]];
+  for (const id of ids) {
+    const state=sessions[id].state, p=PROFILES[id], view=panels.get(id);
+    view.clock.textContent=clock(state.time);
+    const active=p.actuators.filter(a=>state.actuators[a.id]).length;
+    view.gaugeText.textContent=active+"/"+p.actuators.length;
+    view.gaugeBar.setAttribute("stroke-dasharray",100*active/p.actuators.length+" 100");
+    view.gauge.setAttribute("aria-label",active+" de "+p.actuators.length+" actuadores encendidos");
+    for (const m of p.metrics) {
+      const value=state.values[m.id];
+      view.metrics[m.id].number.textContent=fmt(value,m.decimals || 0);
+      view.metrics[m.id].dial?.update(value);
+    }
+    for (const a of p.actuators) {
+      const item=view.actuators[a.id], on=!!state.actuators[a.id];
+      item.classList.toggle("is-on",on);
+      item.lastElementChild.textContent=on ? "● Encendido" : "○ Apagado";
+    }
+    view.mode.value=state.mode;
+    view.mode.disabled=isBlocked();
+    view.modeNote.textContent=state.mode==="histeresis" ? "Usa una banda alrededor del objetivo." : "Actúa al cruzar el límite elegido.";
+    for(const c of p.controls) {
+      const {input,out,arc,face}=view.controls[c.id];
+      const value=state.setpoints[c.id], fraction=(value-c.min)/(c.max-c.min);
+      const text=fmt(value,Number.isInteger(c.step)?0:1)+" "+c.unit;
+      input.disabled=isBlocked();
+      face.classList.toggle("is-readonly",isBlocked());
+      out.textContent=text;
+      input.value=value;
+      input.setAttribute("aria-valuetext",text);
+      arc.setAttribute("stroke-dasharray",Math.max(0,fraction)*DIAL_SWEEP/3.6+" 100");
+    }
+    for(const e of p.events) {view.events[e.id].disabled=isBlocked();view.events[e.id].setAttribute("aria-checked",String(state.activeEvents.includes(e.id)));}
+    view.reset.disabled=isViewer();
+  }
+  for(const id of ["run","speed"]) $(id).disabled=isBlocked();
+  $("advance").disabled=isViewer();
+  for(const button of windowButtons.values()) button.disabled=isViewer()||!sharedLocally;
+  renderStatus();
+  renderOverview();
+  requestChart();
+}
+function feedback(message) { $("feedback").textContent=message; }
+function setState(id,fn,message) {
+  const s=sessions[id];
+  s.state=fn(s.state);
+  const added=publish(acceptAlerts(id));
+  persist(true);
+  renderValues();
+  if(added) renderAlerts();
+  if(message) feedback(labels[id]+": "+message+(running?".":". En pausa; usá +1 min para ver la respuesta del modelo."));
+}
+function addSection(card,title,node) {
+  const section=el("section",undefined,"environment-controls");
+  section.append(el("h4",title),node);
+  card.append(section);
+  return section;
+}
+function initEnvironments() {
+  ids.forEach((id,index)=>{
+    const p=PROFILES[id], state=sessions[id].state;
+    const card=el("article",undefined,"panel environment");
+    card.id="ambiente-"+id;
+    card.dataset.env=id;
+    card.setAttribute("aria-labelledby","title-"+id);
+    const header=el("div",undefined,"environment-head");
+    const name=el("h3",labels[id]); name.id="title-"+id;
+    const time=el("time",undefined,"environment-clock");
+    const gauge=document.createElementNS(svgNS,"svg");
+    gauge.setAttribute("viewBox","0 0 50 50");gauge.setAttribute("role","img");gauge.setAttribute("class","environment-gauge");
+    svgNode(gauge,"circle",{cx:25,cy:25,r:20,class:"gauge-track"});
+    const gaugeBar=svgNode(gauge,"circle",{cx:25,cy:25,r:20,pathLength:100,class:"gauge-bar",transform:"rotate(-90 25 25)"});
+    const gaugeText=svgNode(gauge,"text",{x:25,y:28,"text-anchor":"middle"});
+    header.append(el("span","0"+(index+1),"environment-index"),name,time,gauge);
+    const metricGrid=el("div",undefined,"metrics");
+    const view={clock:time,gauge,gaugeBar,gaugeText,metrics:{},actuators:{},controls:{},events:{}};
+    card.append(header,el("p",p.description,"environment-description"),metricGrid);
+    for(const m of p.metrics) {
+      const metric=el("div",undefined,"metric"), value=el("strong"), number=el("b");
+      value.append(number,el("small",m.unit));
+      metric.append(el("span",m.label));
+      const dial=consoleScale(m.id)?makeReadingDial(m):null;
+      if(dial){metric.classList.add("lc-meter");metric.append(dial.element);}
+      else metric.classList.add("lc-readout");
+      metric.append(value);metricGrid.append(metric);view.metrics[m.id]={number,dial};
+    }
+    const modeLabel=el("label","Estrategia","control-mode"), mode=el("select");
+    mode.add(new Option("Histéresis","histeresis")); mode.add(new Option("Umbral único","umbral"));
+    mode.addEventListener("change",()=>{
+      const value=mode.value;
+      controlInput({type:"mode",area:id,value},()=>setState(id,s=>setMode(s,value),"estrategia aplicada"));
+    });
+    modeLabel.append(mode);view.mode=mode;
+    const settings=addSection(card,"Control automático",modeLabel);
+    view.modeNote=el("p",undefined,"muted");settings.append(view.modeNote);
+    const controls=el("div",undefined,"controls");settings.append(controls);
+    for(const c of p.controls) {
+      const tile=el("div",undefined,"setpoint-dial"), label=el("label",c.label),
+        input=el("input",undefined,"setpoint-range"), out=el("output"),
+        face=el("div",undefined,"setpoint-face");
+      input.type="range"; input.id="input-"+id+"-"+c.id; input.min=c.min; input.max=c.max; input.step=c.step;input.value=state.setpoints[c.id];
+      label.htmlFor=input.id;
+      out.htmlFor=input.id;
+      out.setAttribute("aria-hidden","true");
+      const meter=document.createElementNS(svgNS,"svg");
+      meter.setAttribute("viewBox","0 0 100 100");
+      meter.setAttribute("aria-hidden","true");
+      const circle={cx:50,cy:50,r:41,pathLength:100,transform:"rotate("+(DIAL_START-90)+" 50 50)"};
+      svgNode(meter,"circle",{...circle,class:"setpoint-ring-track","stroke-dasharray":DIAL_SWEEP/3.6+" 100"});
+      const arc=svgNode(meter,"circle",{...circle,class:"setpoint-ring-value","stroke-dasharray":"0 100"});
+      let queuedTarget;
+      const commit=(value,message)=>{
+        if(!isViewer())return transact(()=>setState(id,s=>setSetpoint(s,c.id,value),message));
+        if(isBlocked())return;
+        clearTimeout(queuedTarget);
+        const room=remoteSync.room;
+        queuedTarget=setTimeout(()=>{if(remoteSync?.room===room && remoteSync.canControl)remoteSync.sendCommand({type:"target",area:id,key:c.id,value});},220);
+      };
+      input.addEventListener("input",()=>commit(Number(input.value)));
+      input.addEventListener("change",()=>commit(Number(input.value),c.label+" actualizada"));
+      const point=e=>{
+        const rect=face.getBoundingClientRect(),r=rect.width/2;
+        return {x:e.clientX-rect.left-r,y:e.clientY-rect.top-rect.height/2,r};
+      };
+      face.addEventListener("pointerdown",e=>{
+        if(isBlocked() || e.button!==0 || !e.isPrimary) return;
+        const {x,y,r}=point(e);
+        if(Math.hypot(x,y)<r*.62 || Math.hypot(x,y)>r) return;
+        face.setPointerCapture(e.pointerId);
+        commit(dialValue(x,y,c.min,c.max,c.step));
+      });
+      face.addEventListener("pointermove",e=>{
+        if(isBlocked() || !face.hasPointerCapture(e.pointerId)) return;
+        const {x,y,r}=point(e);
+        if(Math.hypot(x,y)<r*.3) return;
+        const value=dialValue(x,y,c.min,c.max,c.step);
+        if(value!==sessions[id].state.setpoints[c.id]) commit(value);
+      });
+      const rangeLabel=el("span",fmt(c.min,Number.isInteger(c.step)?0:1)+"–"+fmt(c.max,Number.isInteger(c.step)?0:1),"setpoint-limits");
+      rangeLabel.setAttribute("aria-hidden","true");
+      face.append(meter,out);
+      tile.append(label,input,face,rangeLabel);controls.append(tile);view.controls[c.id]={input,out,arc,face};
+    }
+    const outputs=el("ul",undefined,"actuators");
+    for(const a of p.actuators) {
+      const li=el("li");li.append(el("span",a.label),el("span"));outputs.append(li);view.actuators[a.id]=li;
+    }
+    addSection(card,"Actuadores",outputs);
+    const events=el("div",undefined,"events");
+    for(const e of p.events) {
+      const button=el("button",e.label,"lc-switch");button.type="button";button.setAttribute("role","switch");button.setAttribute("aria-label",e.label);button.setAttribute("aria-checked","false");button.id="event-"+id+"-"+e.id;
+      button.addEventListener("click",()=>{
+        const value=!sessions[id].state.activeEvents.includes(e.id);
+        controlInput({type:"event",area:id,key:e.id,value},()=>setState(id,s=>toggleEvent(s,e.id),(!sessions[id].state.activeEvents.includes(e.id)?"activado ":"desactivado ")+e.label));
+      });
+      events.append(button);view.events[e.id]=button;
+    }
+    addSection(card,"Escenarios",events);
+    const reset=el("button","Reiniciar este ambiente","reset-env");reset.type="button";
+    reset.addEventListener("click",()=>transact(()=>{
+      sessions[id]=session(id);historyView?.reset(id,sessions[id].history[0]);persist(true);renderValues();feedback(labels[id]+": reiniciado a las 08:00.");
+    }));
+    card.append(reset);view.reset=reset;
+    panels.set(id,view);$("environment-grid").append(card);
+  });
+}
+function advance(ticks,urgent=false) {
+  const added = [];
+  for (const id of ids) {
+    const s=sessions[id];
+    const capture=s.history.slice();
+    for (let k=0;k<ticks;k++) {
+      s.state=step(s.state);
+      s.history.push({ time:s.state.time, values:s.state.values });
+      capture.push(s.history.at(-1));
+      if(s.history.length>91) s.history.shift();
+    }
+    historyView?.capture(id,capture);
+    added.push(...acceptAlerts(id));
+  }
+  const published=publish(added);
+  persist(urgent);
+  renderValues();
+  if (published) renderAlerts();
+}
+document.title = title; $("brand").textContent = title;
+$("alert-zone").hidden = false;
+$("alert-zone").add(new Option("Todos los ambientes",""));
+for(const id of ids) $("alert-zone").add(new Option(labels[id],id));
+$("alert-scope").textContent="Alertas ficticias de los ambientes de este panel.";
+$("speed").value=String(speed);
+$("run").addEventListener("click",()=>controlInput({type:"run",value:!running},()=>{
+  running=!running;lastTickMs=Date.now();persist(true);renderValues();
+  feedback(running?"Avance automático reanudado en todos los ambientes.":"Todos los ambientes en pausa. Podés cambiar ajustes o avanzar un minuto a mano.");
+}));
+$("advance").addEventListener("click",()=>transact(()=>{lastTickMs=Date.now();advance(1,true);feedback("Avanzó un minuto en todos los ambientes.");}));
+$("speed").addEventListener("change",e=>{const value=Number(e.target.value);controlInput({type:"speed",value},()=>{
+  speed=value;persist(true);renderValues();
+  feedback("Velocidad ×"+speed+(running?".":". Se aplica al reanudar."));
+});});
+$("alert-status").addEventListener("change",renderAlerts);
+$("alert-zone").addEventListener("change",renderAlerts);
+$("ack-all").addEventListener("click",()=>markSeen(displayedAlerts.map(item=>item.id)));
+addEventListener("storage",e=>{
+  if(sharedLocally && e.key===stateKey && !isViewer()){restore();renderValues();remoteSync?.changed();}
+  if(e.key===alertsPrefKey){alertsEnabled=e.newValue==="on";paintAlertsPreference();}
+  if(!isViewer() && (e.key===journalKey || e.key===null)) {
+    localJournal.splice(0);
+    const items=journal().filter(x=>ids.includes(x.profile));
+    const fresh=items.filter(item=>!deliveryKnown.has(item.id));
+    queueRemoteAlerts(fresh);
+    const unread=fresh.filter(item=>!item.seen);
+    for(const item of unread) notifyDevice(item);
+    announceAlerts(unread);
+    deliveryKnown=new Set(items.map(item=>item.id));renderAlerts();
+  }
+});
+deliveryKnown=new Set(journal().filter(x=>ids.includes(x.profile)).map(x=>x.id));
+paintAlertsPreference();
+document.addEventListener("pointerdown",()=>{if(alertsEnabled)unlockAudio();},{passive:true});
+document.addEventListener("keydown",()=>{if(alertsEnabled)unlockAudio();});
+$("device-alerts").addEventListener("click",async ()=>{
+  alertsEnabled=!alertsEnabled;
+  try{localStorage.setItem(alertsPrefKey,alertsEnabled?"on":"off");}catch{}
+  if(!alertsEnabled){paintAlertsPreference("Avisos del dispositivo desactivados. La bandeja sigue disponible.");return;}
+  unlockAudio();
+  paintAlertsPreference("El sonido y las notificaciones dependen de los permisos de este dispositivo.");
+  if("Notification" in window){
+    try {
+      const permission=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;
+      if(alertsEnabled) paintAlertsPreference(permission==="granted"?"Notificaciones autorizadas. Usá «Probar aviso» para comprobarlas.":"Notificaciones sin permiso. Los avisos siguen apareciendo en la bandeja.");
+    }catch{}
+  }
+});
+$("device-test").addEventListener("click",()=>{
+  const item={id:"prueba",title:"Esta es una alerta de prueba."};
+  unlockAudio();notifyDevice(item,true);announceAlerts([item],true);
+  const allowed="Notification" in window && Notification.permission==="granted";
+  $("device-note").textContent=allowed
+    ?"Prueba en pantalla. Si Windows no muestra un aviso, revisá sus permisos de notificación."
+    :"Prueba en pantalla. Para ver avisos de Windows, permití las notificaciones de este sitio en el navegador.";
+});
+let installPrompt=null;
+let installedInThisWindow=false;
+const installedMode=matchMedia("(display-mode: standalone)");
+function paintInstall(){
+  $("install").textContent=installedMode.matches||navigator.standalone||installedInThisWindow?"App instalada":"Instalar app";
+}
+function showInstallHelp(){
+  const installed=installedMode.matches||navigator.standalone||installedInThisWindow;
+  $("install-title").textContent=installed?"Tago Sistem ya está instalado":"Instalar Tago Sistem";
+  $("install-note").textContent=installed
+    ?"Ya podés abrirla desde el menú Inicio o desde la pantalla de inicio del teléfono."
+    :"Si el navegador no abre la instalación automáticamente, usá su menú:";
+  $("install-manual").hidden=!!installed;
+  if(!$("install-help").open)$("install-help").showModal();
+}
+addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault();installPrompt=e;paintInstall();
+});
+addEventListener("appinstalled",()=>{installedInThisWindow=true;installPrompt=null;paintInstall();});
+installedMode.addEventListener?.("change",paintInstall);
+$("install-close").addEventListener("click",()=>$("install-help").close());
+$("install").addEventListener("click",async()=>{
+  if(installedMode.matches||navigator.standalone||installedInThisWindow||!installPrompt){showInstallHelp();return;}
+  const prompt=installPrompt;installPrompt=null;
+  try{await prompt.prompt();if(prompt.userChoice)await prompt.userChoice;}catch{showInstallHelp();}
+});
+paintInstall();
+if(!panelWindow&&new URL(location.href).searchParams.get("instalar")==="1")showInstallHelp();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(()=>{});
+circuitView=initCircuit({root:$("circuito"),ids,profiles:PROFILES,labels,clock,getState:id=>sessions[id].state,
+  getRunning:()=>running,
+  getSource:()=>isViewer()?($("remote-status").textContent||"Esperando la PC"):remoteSync?.owner?($("remote-status").textContent||"Simulación de esta PC"):"Simulación en este navegador"});
+topologyView=initTopology({root:$("circuito"),ids,profiles:PROFILES,labels,clock,getState:id=>sessions[id].state,getRunning:()=>running});
+historyView=initHistory({root:$("historial"),ids,profiles:PROFILES,isViewer});
+initEnvironments(); initCharts(); initCameras(); initWindows(); initProfile(); initOverview(); initVisualEffects(); renderValues(); renderAlerts();
+$("sync-scope").textContent=sharedLocally ? "Sincronizado en este perfil del navegador" : "Solo esta ventana";
+let tickQueued=false;
+setInterval(()=>{
+  if(tickQueued || !running || isViewer()) return;
+  tickQueued=true;
+  Promise.resolve(transact(()=>{
+    const now=Date.now();
+    if(running && now-lastTickMs>=1000){lastTickMs=now;advance(speed);}
+  })).finally(()=>{tickQueued=false;});
+},220);
+
+
+function queueRemoteAlerts(entries) {
+  if(!remoteSync?.owner || isViewer()) return;
+  for(const {id,profile,time,level,title,description,area,code} of entries) outbound.set(id,{id,profile,time,level,title,description,...(code?{area,code}:{})});
+  while(outbound.size>120)outbound.delete(outbound.keys().next().value);
+  remoteSync.changed(entries.some(item=>item.code==="door_open" || item.code==="corte" || item.code==="test_alert"));
+}
+function applyRemoteCommands(commands) {
+  return transact(()=>{
+    const acknowledged=[];
+    for(const c of commands){
+      if(!c || typeof c.id!=="string" || !/^[0-9a-f-]{36}$/.test(c.id))continue;
+      if(commandAcks.includes(c.id)){acknowledged.push(c.id);continue;}
+      const profile=Object.hasOwn(PROFILES,c.area)?PROFILES[c.area]:null;
+      const valid=(c.type==="run" && typeof c.value==="boolean") ||
+        (c.type==="speed" && [1,5,20].includes(c.value)) ||
+        (c.type==="test_alert" && !!profile) ||
+        (c.type==="mode" && profile && ["histeresis","umbral"].includes(c.value)) ||
+        (c.type==="event" && profile?.events.some(e=>e.id===c.key) && typeof c.value==="boolean") ||
+        (c.type==="target" && profile?.controls.some(e=>e.id===c.key && Number.isFinite(c.value) && c.value>=e.min && c.value<=e.max));
+      if(!valid)continue;
+      commandAcks=[...commandAcks,c.id].slice(-32);
+      acknowledged.push(c.id);
+      if(c.type==="run"){running=c.value;lastTickMs=Date.now();}
+      else if(c.type==="speed")speed=c.value;
+      else if(c.type==="test_alert"){
+        const s=sessions[c.area];
+        if(publish([{id:s.origin+"-"+ ++s.seq,profile:c.area,area:c.area,code:"test_alert",
+          time:s.state.time,level:"warning",title:"Alerta de prueba desde el celular",
+          description:"Prueba de la simulación compartida. No es una alarma real.",seen:false}]))renderAlerts();
+      }
+      else if(c.type==="mode")setState(c.area,s=>setMode(s,c.value));
+      else if(c.type==="target")setState(c.area,s=>setSetpoint(s,c.key,c.value));
+      else if(c.type==="event" && sessions[c.area].state.activeEvents.includes(c.key)!==c.value)
+        setState(c.area,s=>toggleEvent(s,c.key));
+    }
+    if(acknowledged.length){persist(true);renderValues();feedback("Cambio recibido desde el celular.");}
+    return acknowledged;
+  });
+}
+function initRemote() {
+  const section=$("remote-sync"), form=$("remote-form"), setup=$("remote-setup"), link=$("remote-link");
+  if(!section || !hub || panelWindow)return;
+  section.hidden=false;
+  const clearLink=()=>{link.value="";link.hidden=true;};
+  let pushRole="local",lastControl=false;
+  const push=wirePush({
+    remote:()=>remoteSync,
+    button:$("push-toggle"),description:$("push-description"),warn:text=>{$("push-result").textContent=text;}
+  });
+  remoteSync=createRemoteSync({
+    rememberViewer:androidChrome(),
+    applyCommands:applyRemoteCommands,
+    commandFeedback:text=>{$("remote-control-status").hidden=false;$("remote-control-status").textContent=text;feedback(text);},
+    paint({role,text,roomLabel,configured,canShare,controlLinkActive,canControl}) {
+      $("remote-status").textContent=text;
+      circuitView?.update();
+      $("remote-room").hidden=!roomLabel;
+      $("remote-room").textContent=roomLabel?"Vínculo "+roomLabel+(role==="viewer"?" · Estado de la PC":" · Esta PC comparte los cambios"):"";
+      form.hidden=!configured || role!=="local";
+      $("remote-copy").hidden=!canShare;
+      $("remote-copy-control").hidden=!canShare;
+      $("remote-test-control").hidden=!canControl;
+      $("remote-revoke-control").hidden=!controlLinkActive;
+      if(lastControl!==canControl){lastControl=canControl;queueMicrotask(renderValues);}
+      $("remote-push-check").hidden=!canShare;
+      if(!canShare){$("remote-push-status").hidden=true;$("remote-push-status").textContent="";}
+      $("remote-stop").hidden=role==="local";
+      if(role!=="owner")clearLink();
+      pushRole=role;push.refresh(role);
+    },
+    enter(){
+      parking=structuredClone({...simulationSnapshot(), lastTickMs});
+      for(const [key,popup] of detached) { popup.close(); setDetached(key,null); }
+      historyView?.render();
+      renderValues();
+      renderAlerts();
+    },
+    leave(){
+      const original=parking;
+      parking=null;
+      historyView?.render();
+      applySnapshot(original);
+      restore();
+      lastTickMs=Date.now();
+      remoteInbox=[];remoteSeen=new Set();remoteKnown=new Set();
+      renderValues();renderAlerts();
+    },
+    receive(packet,hadBaseline) {
+      if(!packet.snapshot.data || !ids.every(id=>packet.snapshot.data[id]?.state))return false;
+      applySnapshot(packet.snapshot);
+      const valid=(Array.isArray(packet.alerts)?packet.alerts:[]).slice(-120).filter(item=>
+        item && ids.includes(item.profile) && typeof item.id==="string" && item.id.length<=120 &&
+        Number.isSafeInteger(item.time) && item.time>=0 && typeof item.level==="string" &&
+        typeof item.title==="string" && typeof item.description==="string");
+      const fresh=valid.filter(item=>!remoteKnown.has(item.id));
+      fresh.forEach(item=>remoteKnown.add(item.id));
+      if(remoteKnown.size>500)remoteKnown=new Set([...remoteKnown].slice(-250));
+      remoteInbox=valid;
+      renderValues();renderAlerts();
+      if(hadBaseline && fresh.length){
+        for(const item of fresh)notifyDevice(item);
+        announceAlerts(fresh);
+      }
+    },
+    payload:()=>({snapshot:simulationSnapshot(),alerts:[...outbound.values()]})
+  });
+  push.refresh(pushRole);
+  form.addEventListener("submit",e=>{
+    e.preventDefault();
+    const secret=setup.value;setup.value="";
+    remoteSync.activate(secret);
+  });
+  $("remote-stop").addEventListener("click",async()=>{
+    $("remote-stop").disabled=true;
+    try {
+      if(pushRole==="viewer" && !await push.disable())return;
+      if(pushRole==="owner" && remoteSync.owner && !$("remote-revoke-control").hidden){
+        try{await remoteSync.revokeControl();}catch{
+          $("remote-detail").textContent="No pude retirar el control del celular. Reintentá antes de salir.";
+          return;
+        }
+      }
+      outbound.clear();remoteSync.stop();
+    } finally { $("remote-stop").disabled=false; }
+  });
+  $("remote-push-check").addEventListener("click",async()=>{
+    const check=$("remote-push-check"), status=$("remote-push-status"), room=remoteSync.room;
+    check.disabled=true;status.hidden=false;status.textContent="Consultando avisos de este vínculo…";
+    try {
+      const {devices,last}=await remoteSync.pushStatus();
+      if(room!==remoteSync.room)return;
+      if(devices===0){status.textContent="Este vínculo no tiene celulares con avisos activos. Abrí su enlace en Chrome para Android y activá los avisos.";return;}
+      const count=devices===1?"1 celular habilitado. ":devices+" celulares habilitados. ";
+      if(!last){status.textContent=count+"Todavía no se intentó enviar un aviso. Probá Puerta abierta.";return;}
+      const hour=new Intl.DateTimeFormat("es-AR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(last.at);
+      status.textContent=count+"Último aviso ("+hour+"): "+(last.accepted>0?
+        "Google aceptó "+last.accepted+" envío(s). Eso no confirma que Android los haya mostrado.":
+        last.attempted>0?"Google no aceptó el aviso. Revisá la conexión y la inscripción del celular.":
+        "Sin envío. Si repetiste el aviso enseguida, esperá 15 segundos y volvé a probar.");
+    }catch{if(room===remoteSync.room)status.textContent="No pude consultar los avisos. Si acabás de actualizar, probá de nuevo en un momento.";}
+    finally{check.disabled=false;}
+  });
+  $("remote-test-control").addEventListener("click",()=>{
+    if(remoteSync.canControl)remoteSync.sendCommand({type:"test_alert",area:"invernadero"});
+  });
+  $("remote-copy-control").addEventListener("click",async()=>{
+    const button=$("remote-copy-control");button.disabled=true;
+    try{
+      const url=await remoteSync.grantControl();
+      try{await navigator.clipboard.writeText(url);$("remote-detail").textContent="Enlace privado de control copiado. Abrilo solo en tu celular.";}
+      catch{link.value=url;link.hidden=false;link.select();$("remote-detail").textContent="Copiá el enlace privado de control. Quien lo tenga puede cambiar la simulación.";}
+    }catch{$("remote-detail").textContent="No pude crear el enlace de control. Revisá la conexión de la PC y volvé a probar.";}
+    finally{button.disabled=false;}
+  });
+  $("remote-revoke-control").addEventListener("click",async()=>{
+    const button=$("remote-revoke-control");button.disabled=true;
+    try{await remoteSync.revokeControl();clearLink();$("remote-detail").textContent="Retiraste el control del celular. El enlace de solo lectura sigue funcionando.";}
+    catch{$("remote-detail").textContent="No pude retirar el control. Reintentá cuando vuelva la conexión.";}
+    finally{button.disabled=false;}
+  });
+  $("remote-copy").addEventListener("click",async()=>{
+    const url=remoteSync.share();
+    if(!url)return;
+    try { await navigator.clipboard.writeText(url);$("remote-detail").textContent="Enlace privado copiado. Abrilo en el celular."; }
+    catch {link.value=url;link.hidden=false;link.select();$("remote-detail").textContent="Copiá este enlace privado y abrilo en el celular.";}
+  });
+}
+initRemote();
+if (!panelWindow) initCompactConsole();
