@@ -19,7 +19,25 @@ export function initCircuit({root,ids,profiles,labels,getState,clock,getRunning,
   const find=id=>root.querySelector("#"+id);
   const areas=find("lc-circuit-area"), signals=find("lc-circuit-signal"), lanes=find("lc-circuit-flow"),
     live=find("lc-circuit-live"), report=find("lc-circuit-report"), reportBody=find("lc-circuit-report-body");
-  const tabs=[find("lc-circuit-tab-live"),find("lc-circuit-tab-report")];
+  const controls=find("lc-circuit-control"), record=find("lc-circuit-record"), step=find("lc-circuit-step");
+  const tabs=["live","control","record","report"].map(id=>find("lc-circuit-tab-"+id));
+  const panels=[live,controls,record,report];
+  const compact=matchMedia("(pointer:coarse),(max-width:720px)");
+  step.value=compact.matches?"input":"all";
+  function applyStep(){
+    const value=step.value;
+    lanes.hidden=value==="rules";
+    find("lc-circuit-live-rules").hidden=!(value==="rules"||value==="all");
+    for(const c of lanes.children){
+      if(c.classList.contains("lc-circuit-arrow"))c.hidden=value!=="all";
+      else c.hidden=value!=="all"&&c.dataset.stage!==value;
+    }
+    lanes.classList.toggle("circuit-one-stage",value!=="all");
+  }
+  step.addEventListener("change",()=>{
+    applyStep();
+    document.dispatchEvent(new Event("tago-section-change"));
+  });
   let key="", printMode=false;
   for(const id of ids)areas.add(new Option(labels[id],id));
   function selectVariables(){
@@ -59,6 +77,7 @@ export function initCircuit({root,ids,profiles,labels,getState,clock,getRunning,
     lanes.replaceChildren();
     [input,process,output,data].forEach((x,i)=>{
       if(i){const edge=n("span","→","lc-circuit-arrow");edge.setAttribute("aria-hidden","true");lanes.append(edge);}
+      x.div.dataset.stage=["input","logic","output","status"][i];
       lanes.append(x.div);
     });
     const rules=find("lc-circuit-live-rules");
@@ -68,6 +87,7 @@ export function initCircuit({root,ids,profiles,labels,getState,clock,getRunning,
         ruleText(x.thresholds)+(x.gate?" "+x.gate:""),x.on?"Encendido":"Apagado"]),
       "Conexiones y reglas activas"
     ));
+    applyStep();
   }
   function reportData(){
     return ids.map(id=>circuitSnapshot(id,profiles[id],getState(id)));
@@ -113,21 +133,22 @@ export function initCircuit({root,ids,profiles,labels,getState,clock,getRunning,
     reportBody.replaceChildren(...blocks);
   }
   function update(force=false){
-    if(!live.hidden){
+    if(!controls.hidden){
       const raw=areaData(), source=getSource(), running=getRunning();
       const next=JSON.stringify([raw,source,running,signals.value]);
       if(force||key!==next){key=next;renderFlow(raw,source,running);}
-    }else if(force)renderReport();
+    }else if(force&&!report.hidden)renderReport();
   }
   function show(index){
     tabs.forEach((tab,i)=>{tab.setAttribute("aria-selected",String(i===index));tab.tabIndex=i===index?0:-1;});
-    live.hidden=index!==0;report.hidden=index!==1;update(true);
+    panels.forEach((panel,i)=>{panel.hidden=i!==index;});update(true);
+    document.dispatchEvent(new Event("tago-section-change"));
   }
   tabs.forEach((tab,i)=>{
     tab.addEventListener("click",()=>show(i));
     tab.addEventListener("keydown",e=>{
       if(!["ArrowRight","ArrowLeft","Home","End"].includes(e.key))return;
-      const next=e.key==="Home"?0:e.key==="End"?1:1-i;e.preventDefault();show(next);tabs[next].focus();
+      const next=e.key==="Home"?0:e.key==="End"?tabs.length-1:(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length;e.preventDefault();show(next);tabs[next].focus();
     });
   });
   areas.addEventListener("change",()=>{selectVariables();update(true);});
@@ -139,7 +160,7 @@ export function initCircuit({root,ids,profiles,labels,getState,clock,getRunning,
   find("lc-circuit-download").addEventListener("click",()=>{
     const data={mode:"simulation",hardwareConnected:false,ambientes:reportData(),physicalComponents:HARDWARE};
     const href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
-    const a=n("a");a.href=href;a.download="lemar-control-circuito-simulado.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),2500);
+    const a=n("a");a.href=href;a.download="tago-sistem-circuito-simulado.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),2500);
   });
   selectVariables();
   return {update};

@@ -58,7 +58,7 @@ try {
   await navigate("");
   assert.equal(await ev("document.querySelector('#lc-intro').open"),false,"once per tab session");
   await until("document.querySelector('#run').textContent.includes('Reanudar')");
-  await ev("sessionStorage.removeItem('lemar:control:intro:v4')");
+  await ev("sessionStorage.removeItem('lemar:control:intro:v5')");
   await cmd("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
   await navigate("");
   assert.equal(await ev("document.querySelector('#lc-intro').open"),false,"reduced motion skips intro");

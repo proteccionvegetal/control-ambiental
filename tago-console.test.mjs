@@ -27,3 +27,13 @@ test("Android usa pantalla completa instalada sin cambiar la identidad web",()=>
  assert.doesNotMatch(read("./index.html"),/Omitir intro/);
  assert.match(read("./sw.js"),/manifest-mobile\.webmanifest\?v=1/);
 });
+
+test("Circuito ofrece cuatro vistas y conserva Red, Registro y exportaciones",()=>{
+ const html=read("./index.html"), sw=read("./sw.js");
+ for(const id of ["lc-circuit-live","lc-circuit-control","lc-circuit-record","lc-circuit-report","lc-circuit-print","lc-circuit-download"]){
+   assert.ok(html.includes('id="'+id+'"'),id);
+ }
+ assert.match(sw,/topology-ui\.js\?v=2/);
+ assert.match(sw,/circuit-ui\.js\?v=4/);
+ assert.match(read("./brand-intro.js"),/requestFullscreen/);
+});

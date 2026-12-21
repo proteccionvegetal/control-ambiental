@@ -3,8 +3,8 @@ import {consoleScale,makeReadingDial,simulationClock,clockFraction} from './cons
 import { initHistory } from './historial-ui.js?v=4';
 import { DIAL_START, DIAL_SWEEP, dialValue } from "./setpoint-dial.js?v=1";
 import { PROFILES, createState, step, setSetpoint, setMode, toggleEvent } from "./engine.js?v=door1";
-import { initCircuit } from "./circuit-ui.js?v=3";
-import { initTopology } from "./topology-ui.js?v=1";
+import { initCircuit } from "./circuit-ui.js?v=4";
+import { initTopology } from "./topology-ui.js?v=2";
 import { createRemoteSync } from "./remote-sync.js?v=control2";
 import { wirePush,androidChrome } from "./push-client.js?v=diag1";
 let circuitView=null,topologyView=null,historyView=null;

@@ -54,7 +54,7 @@ try {
   await until("document.querySelector('.lcb-hero-symbol').naturalWidth>0");
   assert.equal(await ev("getComputedStyle(document.querySelector('.lcb-hero-symbol')).animationName"),"lcb-float");
   await saveShot("lemar-neon-dashboard.png");
-  await ev("sessionStorage.removeItem('lemar:control:intro:v4')");
+  await ev("sessionStorage.removeItem('lemar:control:intro:v5')");
   await cmd("Emulation.setDeviceMetricsOverride",{width:393,height:852,deviceScaleFactor:1,mobile:true});
   await navigate("");
   await until("document.querySelector('#lc-intro').open");
@@ -83,7 +83,7 @@ try {
   await navigate("?intro=1");
   await until("document.querySelector('#lc-intro').open");
   await ev("document.querySelector('#lc-enter').click()");
-  await ev("sessionStorage.removeItem('lemar:control:intro:v4')");
+  await ev("sessionStorage.removeItem('lemar:control:intro:v5')");
   await cmd("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
   await navigate("");
   assert.equal(await ev("document.querySelector('#lc-intro').open"),false,"reduced motion skips intro");

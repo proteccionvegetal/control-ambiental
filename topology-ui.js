@@ -14,15 +14,15 @@ const machineText=[
  ["Sensores → ESP32","SHT40 propuesto para aire por I²C. El luxómetro y el sensor de humedad del sustrato dependen del módulo elegido; DS18B20 mide temperatura, no humedad."],
  ["ESP32 → salidas","El ESP32 aplicaría la regla local y ordenaría los actuadores mediante una interfaz de mando aislada. El dibujo no asigna pines ni conecta cargas."],
  ["ESP32 → router → Raspberry Pi","Los datos irían por Wi‑Fi al broker MQTT en la red local. La Pi o una PC equivalente puede alojar supervisión, historial y el conector con la app."],
- ["Raspberry Pi → app","En el diseño propuesto, un puente HTTPS enviaría lecturas y estados al servicio de Lemar Control. El tablero actual es una simulación web sin esa integración física."],
+ ["Raspberry Pi → app","En el diseño propuesto, un puente HTTPS enviaría lecturas y estados al servicio de Tago Sistem. El tablero actual es una simulación web sin esa integración física."],
  ["App → Raspberry Pi → ESP32","El objetivo pedido viaja de vuelta. El nodo lo valida, aplica y confirma. Sin red, conserva su último valor confirmado; no se debe presentar una orden pendiente como aplicada."],
 ];
 export function initTopology({root,ids,profiles,labels,getState,getRunning,clock}){
   const scope=root?.querySelector("#lc-topology");if(!scope)return {update(){}};
-  const f=id=>scope.querySelector("#"+id);
+  const f=id=>root.querySelector("#"+id);
   const area=f("lc-topology-area"), canvas=f("lc-topology-svg"), status=f("lc-topology-status"), wifiButton=f("lc-topology-wifi");
   const payload=f("lc-topology-payload"), conn=f("lc-topology-connections"), code=f("lc-topology-code"), trail=f("lc-topology-log");
-  const phone=matchMedia("(max-width:700px)"), reduce=matchMedia("(prefers-reduced-motion: reduce)");
+  const phone=matchMedia("(pointer:coarse),(max-width:720px)"), landscape=matchMedia("(orientation:landscape)"), reduce=matchMedia("(prefers-reduced-motion: reduce)");
   const nodes=new Map(ids.map(id=>[id,newNode()])), seen=new Map(), knownAlert=new Map(), store=[];
   const g=new Map(), paths=new Map();
   let mounted=false, visible=true, lastRefresh=null, animCount=0;
@@ -48,26 +48,31 @@ export function initTopology({root,ids,profiles,labels,getState,getRunning,clock
   }
   function layout(){
     canvas.replaceChildren();g.clear();paths.clear();animCount=0;
-    const mobile=phone.matches, selected=area.value;
-    canvas.setAttribute("viewBox",mobile?"0 0 400 690":"0 0 1090 441");
+    const mobile=phone.matches, wide=mobile&&landscape.matches, selected=area.value;
+    canvas.setAttribute("viewBox",mobile?(wide?"0 0 688 110":"0 0 352 217"):"0 0 1090 441");
+    canvas.dataset.compact=String(mobile);
     canvas.append(svg("title",{},"Red simulada ESP32, Wi‑Fi, Raspberry Pi y aplicación"));
     if(mobile){
-      canvas.append(svg("text",{x:10,y:24,class:"lc-net-zone"},labels[selected]+" · campo"));
-      card(selected+":s",10,48,125,52,"Sensores","SHT40 / entradas");
-      card(selected+":m",143,48,106,52,"ESP32","Control local");
-      card(selected+":r",265,48,125,52,"Salidas","Mandos virtuales");
-      card(selected+":w",143,133,106,52,"Wi‑Fi","Red local");
-      card("pi",128,215,139,54,"Raspberry Pi / PC","Servidor local");
-      card("broker",128,293,139,54,"MQTT","Broker");
-      card("rules",128,371,139,54,"Node-RED","Reglas / avisos");
-      card("db",18,451,126,54,"InfluxDB","Registro opcional");
-      card("graf",253,451,122,54,"Grafana","Vista local");
-      card("bridge",127,526,142,54,"Puente HTTPS","Futuro");
-      card("app",127,610,142,54,"Lemar Control","App / PC / web");
+      const point=(col,row)=>[7+col*(wide?113:116),7+row*(wide?55:53)];
+      const put=(key,col,row,title,note)=>card(key,...point(col,row),105,42,title,note);
+      put(selected+":s",0,0,"Sensores","Entradas");
+      put(selected+":m",1,0,"ESP32","Control local");
+      put(selected+":r",2,0,"Salidas","Equipos virtuales");
+      if(wide){
+        put(selected+":w",0,1,"Wi‑Fi","Red local");put("pi",1,1,"Raspberry Pi","Servidor");
+        put("broker",2,1,"MQTT","Broker");put("rules",3,1,"Node-RED","Reglas");
+        put("db",3,0,"InfluxDB","Registro");put("graf",4,0,"Grafana","Vista local");
+        put("bridge",4,1,"Puente HTTPS","Propuesto");put("app",5,1,"Tago Sistem","App / PC / web");
+      }else{
+        put(selected+":w",2,1,"Wi‑Fi","Red local");put("pi",1,1,"Raspberry Pi","Servidor");
+        put("broker",0,1,"MQTT","Broker");put("rules",0,2,"Node-RED","Reglas");
+        put("db",1,2,"InfluxDB","Registro");put("graf",2,2,"Grafana","Vista local");
+        put("bridge",0,3,"Puente HTTPS","Propuesto");put("app",1,3,"Tago Sistem","App / PC / web");
+      }
       edge(selected+":in",right(selected+":s"),left(selected+":m"));
       edge(selected+":out",right(selected+":m"),left(selected+":r"),"lc-net-act");
       edge(selected+":air",bottom(selected+":m"),top(selected+":w"),"lc-net-wifi",true);
-      edge(selected+":wifi",bottom(selected+":w"),top("pi"),"lc-net-wifi",true);
+      edge(selected+":wifi",wide?right(selected+":w"):left(selected+":w"),wide?left("pi"):right("pi"),"lc-net-wifi");
     }else{
       canvas.append(svg("rect",{x:516,y:22,width:553,height:310,rx:14,class:"lc-net-serverbox"}),
         svg("text",{x:17,y:28,class:"lc-net-zone"},"CONTROL LOCAL · NODO POR AMBIENTE"),
@@ -89,16 +94,16 @@ export function initTopology({root,ids,profiles,labels,getState,getRunning,clock
       card("db",721,206,130,54,"InfluxDB","Registro opcional");
       card("graf",883,206,151,54,"Grafana","Panel local");
       card("bridge",721,363,130,54,"Puente HTTPS","No conectado");
-      card("app",883,363,151,54,"Lemar Control","App / PC / web");
+      card("app",883,363,151,54,"Tago Sistem","App / PC / web");
       for(const id of ids)edge(id+":wifi",right(id+":w"),left("pi"),"lc-net-wifi");
     }
     if(mobile){
-      edge("broker",bottom("pi"),top("broker"),"",true);
-      edge("rules",bottom("broker"),top("rules"),"",true);
-      edge("store",bottom("rules"),top("db"),"",true);
+      edge("broker",wide?right("pi"):left("pi"),wide?left("broker"):right("broker"));
+      edge("rules",wide?right("broker"):bottom("broker"),wide?left("rules"):top("rules"),"",!wide);
+      edge("store",wide?top("rules"):right("rules"),wide?bottom("db"):left("db"),"",wide);
       edge("graf",right("db"),left("graf"));
-      edge("gateway",bottom("rules"),top("bridge"),"lc-net-cloud",true);
-      edge("app",bottom("bridge"),top("app"),"lc-net-cloud",true);
+      edge("gateway",wide?right("rules"):bottom("rules"),wide?left("bridge"):top("bridge"),"lc-net-cloud",!wide);
+      edge("app",right("bridge"),left("app"),"lc-net-cloud");
     }else{
       edge("broker",right("pi"),left("broker"));
       edge("rules",right("broker"),left("rules"));
@@ -173,7 +178,10 @@ export function initTopology({root,ids,profiles,labels,getState,getRunning,clock
     }
     setNode("db",[...nodes.values()].reduce((s,n)=>s+n.registered,0)+" paquetes virtuales","");
     wifiButton.setAttribute("aria-checked",String(current.wifi));
-    status.textContent=labels[id]+" · "+clock(s.time)+" · "+(current.wifi?"Wi‑Fi virtual en línea":"Wi‑Fi virtual cortado")+" · "+current.queue.length+" en cola · "+current.registered+" recibidos · "+current.lost+" descartados al llenarse la cola";
+    const power=!s.activeEvents.includes("corte");
+    const wifi=power?(current.wifi?"Wi‑Fi en línea":"Wi‑Fi cortado"):"Sin energía";
+    status.textContent=wifi+" · "+current.queue.length+" en cola · "+current.registered+" recibidos"+(current.lost?" · "+current.lost+" descartados":"");
+    status.title=labels[id]+" · "+clock(s.time);
     payload.textContent=current.last?current.last.topic+"\n"+JSON.stringify(current.last.content,null,2):"Todavía no hay paquetes. Avanzá la simulación o elegí «Generar paquete de prueba».";
     const seq=store.join("\n");
     if(lastRefresh!==seq){lastRefresh=seq;trail.replaceChildren(...store.map(x=>el("li",x)));}
@@ -211,6 +219,7 @@ export function initTopology({root,ids,profiles,labels,getState,getRunning,clock
   });
   area.addEventListener("change",()=>{connections();layout();});
   phone.addEventListener?.("change",layout);
+  landscape.addEventListener?.("change",layout);
   if("IntersectionObserver" in window){
     const o=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;});o.observe(canvas);
   }
@@ -222,7 +231,7 @@ export function initTopology({root,ids,profiles,labels,getState,getRunning,clock
   });
   connections();layout();mounted=true;
   return {update(){
-    if(!mounted || scope.closest("[hidden]"))return;
+    if(!mounted || root.closest("[hidden]"))return;
     for(const id of ids)advance(id);
     paint();
   }};

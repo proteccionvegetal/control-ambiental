@@ -100,3 +100,119 @@
  .tago-fit .environment .metrics .lc-meter svg{max-height:var(--fit-dial-scale,clamp(47px,calc(100dvh - 304px),136px))}
  .tago-fit .environment .metrics .lc-readout strong{font-size:clamp(1.25rem,4.8dvh,2rem)}
 }
+
+/* Circuit panels keep the diagram, logs and technical tables separate. */
+.lc-entry-note{max-width:min(86vw,29rem);margin:.45rem auto;color:#ffe5c1;font-size:.85rem;line-height:1.35}
+#circuito .lc-circuit-header{margin:0}
+#circuito .lc-circuit-header h2{margin:.12rem 0}
+.circuit-simulated{color:var(--accent);font-size:.65rem;font-weight:750;letter-spacing:.1em}
+#circuito .lc-circuit-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.31rem;margin:.38rem 0 .53rem}
+#circuito .lc-circuit-tabs button{min-width:0;min-height:36px;padding:.25rem .17rem;border-radius:6px}
+#circuito .lc-circuit-tabs button[aria-selected=true]{color:var(--accent);border-color:var(--accent);background:#172b30}
+#circuito #lc-topology{margin:0;padding:.43rem;background:#182328;border-color:#3d555b}
+#circuito #lc-topology .lc-topology-actions{margin:0 0 .38rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem}
+#circuito .lc-topology-actions label,#circuito .lc-circuit-filters label{min-width:0;color:#d7e5e8;font-size:.75rem}
+#circuito .lc-topology-actions :is(select,button),#circuito .lc-circuit-filters select{width:100%;min-width:0;min-height:35px;font-size:.78rem;padding:.24rem .26rem;white-space:normal}
+#circuito .lc-topology-status,#circuito .circuit-legend{margin:.34rem .1rem 0;line-height:1.25;font-size:.71rem}
+#circuito .lc-topology-status{color:#d4e7e9}
+#circuito .lc-topology-svg{background:#132126;border-color:#3c555f;max-height:min(48dvh,440px)}
+#circuito .lc-net-title{fill:#edf8fa}
+#circuito .lc-net-small{fill:#c1dce2}
+#circuito .lc-net-node rect{fill:#202f35;stroke:#4e6772}
+#circuito .lc-net-node.on rect{stroke:#66b9c4}
+#circuito .lc-net-node.off rect{stroke:#ff7776}
+#circuito .lc-circuit-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.31rem;margin:.34rem 0 .43rem}
+#circuito .lc-circuit-flow{margin:.32rem 0}
+#circuito .lc-circuit-flow.circuit-one-stage{grid-template-columns:minmax(0,1fr)}
+#circuito .circuit-one-stage .lc-circuit-stage{background:#19262b;border-color:#41575e;padding:.42rem}
+#circuito .circuit-one-stage .lc-circuit-stage h4{color:#e6f4f6}
+#circuito .circuit-one-stage .lc-circuit-stage p{min-height:0;margin:.15rem 0 .36rem}
+#circuito .circuit-one-stage .lc-circuit-stage ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:.26rem}
+#circuito .lc-circuit-item{background:#142126;border-color:#3b5159;padding:.34rem .38rem}
+#circuito .lc-circuit-item[data-level="off"]{border-color:#a25753}
+#circuito .lc-circuit-item span{color:#cfdee3}
+#circuito .lc-circuit-table-wrap{overflow-x:hidden}
+#circuito table{min-width:0;table-layout:fixed;overflow-wrap:anywhere}
+#circuito :is(th,td){overflow-wrap:anywhere}
+#circuito #lc-circuit-record pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#circuito #lc-circuit-record h4{margin:.45rem 0 .23rem}
+#circuito .lc-topology-notes :is(ul,ol){margin:.3rem 0}
+@media (pointer:coarse), (max-width:720px){
+ .tago-fit>.top{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:.18rem;padding:max(.18rem,env(safe-area-inset-top)) max(.35rem,env(safe-area-inset-right)) .18rem max(.35rem,env(safe-area-inset-left))}
+ .tago-fit .brand img{width:23px;height:23px}
+ .tago-fit .brand strong{font-size:.76rem;white-space:nowrap}
+ .tago-fit .tago-decals{grid-column:2;grid-row:1;gap:.21rem;padding:0}
+ .tago-fit .tago-decal{padding:0}
+ .tago-fit .tago-decal img{height:13px}
+ .tago-fit .tago-decal-fca img{width:23px}
+ .tago-fit .top-actions{grid-column:3;grid-row:1;gap:.18rem}
+ .tago-fit .top-actions .alert-jump{font-size:0;min-height:26px;min-width:25px;padding:.11rem .24rem}
+ .tago-fit .top-actions .alert-jump .badge{font-size:.65rem;min-width:1.05rem}
+ .tago-fit .top-actions .top-profile{min-width:25px;min-height:27px;padding:.08rem .11rem}
+ .tago-fit .top-profile .avatar{width:22px;height:22px}
+ .tago-fit .tago-install-dock{grid-column:4;grid-row:1}
+ .tago-fit .tago-install-dock button{min-height:27px;font-size:.65rem;padding:.12rem .31rem}
+ #circuito{padding:.34rem .38rem}
+ #circuito .lc-circuit-header h2{font-size:1.02rem}
+ #circuito .lc-circuit-tabs{gap:.22rem;margin:.25rem 0 .31rem}
+ #circuito .lc-circuit-tabs button{min-height:35px;font-size:.78rem}
+ #circuito #lc-topology #lc-topology-svg{max-height:min(44dvh,320px);height:auto}
+ #circuito #lc-topology .lc-topology-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.24rem}
+ #circuito .lc-topology-status,#circuito .circuit-legend{font-size:.68rem}
+ #circuito :is(th,td){font-size:.7rem;padding:.26rem .22rem}
+ #circuito .lc-circuit-item :is(strong,span){font-size:.75rem}
+ #circuito .lc-circuit-note{font-size:.72rem;margin:.3rem 0}
+}
+@media (orientation:landscape) and (pointer:coarse){
+ #circuito .lc-circuit-tabs button{min-height:29px}
+ #circuito #lc-topology{display:grid;grid-template-columns:minmax(130px,21%) minmax(0,1fr);gap:.24rem .43rem}
+ #circuito #lc-topology .lc-topology-actions{grid-column:1;grid-row:1;margin:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #circuito #lc-topology .lc-topology-actions label{grid-column:1/-1}
+ #circuito #lc-topology .lc-topology-actions :is(select,button){min-height:28px;padding:.13rem .12rem;font-size:.69rem}
+ #circuito #lc-topology #lc-topology-svg{grid-column:2;grid-row:1/span 2;align-self:start;max-height:39dvh}
+ #circuito #lc-topology-status{grid-column:1;grid-row:2;font-size:.65rem;margin:0}
+ #circuito .circuit-legend{grid-column:1/-1;grid-row:3;margin:0}
+ #circuito .circuit-one-stage .lc-circuit-stage ul{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media print{
+ html:has(.lc-print-circuit),.lc-print-circuit,.lc-print-circuit .workspace,.lc-print-circuit main,.lc-print-circuit .tago-stage,.lc-print-circuit .tago-view[aria-label="Circuito"]{height:auto!important;max-height:none!important;overflow:visible!important;clip-path:none!important;display:block!important}
+ .lc-print-circuit main>.tago-stage{display:block!important;margin:0!important;padding:0!important}
+ .lc-print-circuit .tago-stage>.fit-page-tail,.lc-print-circuit .tago-stage>.tago-view:not([aria-label="Circuito"]){display:none!important}
+ .lc-print-circuit #lc-circuit-report [data-fit-offpage]{visibility:visible!important}
+}
+@media (pointer:coarse) and (orientation:portrait) and (max-height:640px){
+ #circuito .lc-circuit-header h2{font-size:.92rem;margin:0}
+ #circuito .lc-circuit-tabs{margin:.13rem 0 .19rem}
+ #circuito .lc-circuit-tabs button{min-height:30px;font-size:.73rem}
+ #circuito #lc-topology{padding:.3rem}
+ #circuito #lc-topology .lc-topology-actions{gap:.18rem;margin:0 0 .23rem}
+ #circuito #lc-topology .lc-topology-actions label{gap:.08rem;font-size:.67rem}
+ #circuito #lc-topology .lc-topology-actions :is(select,button){min-height:29px;padding:.12rem .2rem;font-size:.7rem}
+ #circuito #lc-topology-status{margin:.23rem .05rem 0;font-size:.65rem;line-height:1.18}
+ #circuito .circuit-legend{display:none}
+}
+@media print{
+ body.lc-print-circuit #contenido>.tago-stage{display:block!important}
+}
+@media (pointer:coarse) and (orientation:portrait) and (max-height:640px){
+ #circuito #lc-topology #lc-topology-svg{max-height:clamp(139px,29dvh,182px)}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:365px){
+ #circuito .lc-circuit-header h2{font-size:.85rem;margin:0}
+ #circuito .circuit-simulated{font-size:.57rem}
+ #circuito .lc-circuit-tabs{margin:.16rem 0 .22rem}
+ #circuito .lc-circuit-tabs button{min-height:25px;font-size:.73rem}
+ #circuito #lc-topology{grid-template-columns:minmax(0,1fr);gap:.19rem;padding:.28rem}
+ #circuito #lc-topology .lc-topology-actions{grid-column:1;grid-row:1;grid-template-columns:minmax(150px,1.45fr) repeat(3,minmax(0,1fr));gap:.22rem}
+ #circuito #lc-topology .lc-topology-actions label{grid-column:auto;display:flex;align-items:center;gap:.25rem}
+ #circuito #lc-topology .lc-topology-actions :is(select,button){min-height:26px}
+ #circuito #lc-topology #lc-topology-svg{grid-column:1;grid-row:2;max-height:30dvh}
+ #circuito #lc-topology-status{grid-column:1;grid-row:3}
+ #circuito .circuit-legend{display:none}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:365px){
+ #circuito #lc-topology #lc-topology-svg{max-height:clamp(65px,calc(100dvh - 242px),108px)}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:365px){
+ #circuito .lc-circuit-header{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
