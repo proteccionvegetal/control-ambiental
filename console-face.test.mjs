@@ -14,3 +14,10 @@ test('agujas precisas en extremos y centro; no desbordan',()=>{
  assert.deepEqual(dialReading(NaN,min,max),{angle:-117,percent:0});
  assert.equal(consoleScale('luz'),null);
 });
+
+import {clockFraction} from "./console-face.js";
+test("los segundos visuales no adelantan el minuto confirmado",()=>{
+ assert.equal(clockFraction(0),0);assert.equal(clockFraction(500),30);
+ assert.equal(clockFraction(999),59);assert.equal(clockFraction(2000),59);
+ assert.equal(clockFraction(-10),0);
+});

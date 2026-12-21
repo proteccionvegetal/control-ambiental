@@ -7,7 +7,7 @@ test("the app update preserves the public install identity and synchronization s
   assert.equal(manifest.name,"Tago Sistem");
   for(const key of ["id","scope","start_url"]) assert.equal(manifest[key],"./");
   const app=read("./control-app.js");
-  assert.match(app,/if \(!panelWindow\) initCompactConsole\(\)/);
+  assert.match(app,/if \(!panelWindow\) \{initCompactConsole\(\)/);
   assert.match(app,/lemar:ambiental:panel-unificado:v1/);
   assert.match(read("./sw.js"),/\#bandeja/);
 });

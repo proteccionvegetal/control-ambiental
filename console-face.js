@@ -45,3 +45,8 @@ export function makeReadingDial(m,doc=document){
   };
   return {element:root,update};
 }
+
+// Presentation-only fraction between confirmed simulator minutes, never additional samples.
+export function clockFraction(elapsedMs){
+  return Math.min(59,Math.max(0,Math.floor((Number.isFinite(elapsedMs)?elapsedMs:0)*.06)));
+}

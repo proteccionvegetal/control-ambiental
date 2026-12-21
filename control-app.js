@@ -1,5 +1,5 @@
 import { initCompactConsole } from "./tago-console.js?v=1";
-import {consoleScale,makeReadingDial,simulationClock} from './console-face.js?v=1';
+import {consoleScale,makeReadingDial,simulationClock,clockFraction} from './console-face.js?v=2';
 import { initHistory } from './historial-ui.js?v=3';
 import { DIAL_START, DIAL_SWEEP, dialValue } from "./setpoint-dial.js?v=1";
 import { PROFILES, createState, step, setSetpoint, setMode, toggleEvent } from "./engine.js?v=door1";
@@ -572,12 +572,26 @@ function requestChart() {
   requestAnimationFrame(() => { chartNeedsFrame = false; renderChart(); });
 }
 const calendarFormat=new Intl.DateTimeFormat("es-AR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+let shownMinute=null,shownSeconds=0,viewMinuteStart=0;
+function paintSimulationClock(){
+  const minute=sessions[ids[0]].state.time, now=Date.now();
+  if(shownMinute!==minute){shownMinute=minute;shownSeconds=0;viewMinuteStart=now;}
+  if(running)shownSeconds=Math.max(shownSeconds,clockFraction(now-(isViewer()?viewMinuteStart:lastTickMs)));
+  const pageClock=simulationClock(minute);
+  const ss=String(shownSeconds).padStart(2,"0");
+  const face=$("lc-clock-face"), second=$("lc-clock-second");
+  if(second&&second.textContent!==ss)second.textContent=ss;
+  if($("lc-clock-hour").textContent!==pageClock.hour)$("lc-clock-hour").textContent=pageClock.hour;
+  if($("lc-clock-minute").textContent!==pageClock.minute)$("lc-clock-minute").textContent=pageClock.minute;
+  const day="DÍA "+pageClock.day;
+  if($("lc-clock-day").textContent!==day)$("lc-clock-day").textContent=day;
+  const label=labels[ids[0]]+": día "+pageClock.day+", "+pageClock.hour+":"+pageClock.minute+":"+ss+" simuladas";
+  if(face.getAttribute("aria-label")!==label)face.setAttribute("aria-label",label);
+}
 function renderValues() {
   circuitView?.update();
   topologyView?.update();
-  const pageClock=simulationClock(sessions[ids[0]].state.time);
-  $("lc-clock-hour").textContent=pageClock.hour; $("lc-clock-minute").textContent=pageClock.minute;
-  $("lc-clock-day").textContent="DÍA "+pageClock.day; $("lc-clock-face").setAttribute("aria-label",labels[ids[0]]+": día "+pageClock.day+", "+pageClock.hour+":"+pageClock.minute+" simuladas");
+  paintSimulationClock();
   $("lc-clock-zone").textContent=labels[ids[0]];
   const calendar=$("lc-calendar");
   const date=historyView?.dateAt(ids[0],sessions[ids[0]].state.time);
@@ -1043,4 +1057,4 @@ function initRemote() {
   });
 }
 initRemote();
-if (!panelWindow) initCompactConsole();
+if (!panelWindow) {initCompactConsole(); setInterval(paintSimulationClock, 90);}

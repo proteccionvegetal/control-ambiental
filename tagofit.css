@@ -61,3 +61,11 @@
  .fit-fullscreen{display:grid;place-items:center;min-width:37px;min-height:38px;padding:.24rem}
  .tago-fit>.top{padding-top:max(.36rem,env(safe-area-inset-top))}
 }
+
+/* Read HH:MM:SS on one row, even in portrait. */
+.tago-fit .lc-clock-display{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.97fr);width:min(100%,27rem);min-width:0}
+.tago-fit #lc-clock-second{color:var(--signal)}
+@media(max-width:720px){
+ .tago-fit .lc-clock-display{width:100%;gap:.32rem}
+ .tago-fit .lc-clock-module .lc-clock-digit{font-size:clamp(1.28rem,6vw,1.85rem)}
+}
