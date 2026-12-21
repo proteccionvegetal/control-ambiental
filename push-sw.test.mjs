@@ -27,5 +27,5 @@ test("recognized push shows branded title, same dedupe tag and no arbitrary cont
  assert.equal(data.body,"Puerta abierta simulada.");
  assert.equal(data.tag,"control-ambiental-"+example.id);
  assert.equal(data.renotify,false);
- assert.match(data.icon,/lc-graphite-192\.png$/);
+ assert.match(data.icon,/lc-console-192\.png$/);
 });

@@ -35,8 +35,8 @@
     e.waitUntil(self.registration.showNotification(
       item ? 'Lemar Control · ' + area[item.area] : 'Lemar Control', {
         body: item ? body[item.code] : 'Hay una novedad en el simulador.',
-        icon: new URL('assets/lc-graphite-192.png', destination).href,
-        badge: new URL('assets/lc-graphite-192.png', destination).href,
+        icon: new URL('assets/lc-console-192.png', destination).href,
+        badge: new URL('assets/lc-console-192.png', destination).href,
         tag: item ? 'control-ambiental-' + item.id : 'control-ambiental-push',
         vibrate: [120, 60, 120],
         renotify: false,

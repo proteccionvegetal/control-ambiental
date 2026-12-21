@@ -3,7 +3,7 @@
   const skip=document.getElementById("lc-skip");
   const replay=document.getElementById("lc-replay");
   const url=new URL(location.href);
-  const key="lemar:control:intro:v2";
+  const key="lemar:control:intro:v3";
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   if(!dialog?.showModal || url.searchParams.has("panel"))return;
   let hideTimer,finishTimer;

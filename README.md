@@ -38,3 +38,7 @@ Cada minuto simulado actualiza un estado independiente. El gráfico muestra las 
 En **Historial**, elegí ambiente, variable y fechas inclusivas. Podés agrupar por día, mes, año o ciclo entero. Mínima y máxima salen de las muestras disponibles, y la media es suma de lecturas / cantidad. Los gráficos no conectan períodos vacíos. Si configurás los límites de un cultivo para una variable, se cuentan los días que registraron algún valor por debajo o por encima, con denominador de días observados.
 
 La primera captura en esta versión usa los minutos recientes disponibles, ancla el último día virtual a la fecha actual en Argentina y sigue el reloj de la simulación. Las fechas no son fechas de mediciones reales; los reinicios empiezan un día nuevo sin reemplazar el registro anterior. El historial conserva hasta cinco años virtuales y los ciclos guardados se limitan a 100 por navegador. No se transfieren mediante el vínculo y no se registra telemetría física. Abrí el historial y pulsá **Graficar y analizar** para consultar las últimas muestras acumuladas.
+
+## Consola gráfica
+
+La portada muestra el reloj **simulado** del primer ambiente configurado. En Ambientes, las agujas de temperatura y humedad representan lecturas, no objetivos; los diales de objetivo siguen en Control automático. El aspecto de grafito se conserva en las otras secciones y el acento del perfil sigue siendo personalizable.

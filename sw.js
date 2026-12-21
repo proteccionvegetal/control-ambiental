@@ -1,14 +1,14 @@
 'use strict';
-importScripts('./sync-origin.js?v=door1','./push-sw.js?v=alerta2');
-const CACHE = 'control-ambiental-v25:' + self.registration.scope;
-const ASSETS = ['./historial.css?v=1','./historial-ui.js?v=1','./historial-model.js?v=1','./','./index.html','./lc-neon-brand.css?v=2','./assets/lc-neon-m.svg','./assets/lc-verge-wordmark.svg','./control-app.css?v=lc1','./dashboard-matte.css?v=2','./control-app.js?v=hist1','./circuit.css?v=2','./topology-ui.js?v=1','./topology-model.js?v=1','./circuit-ui.js?v=3','./circuit-model.js?v=1','./alert-notice.css?v=1','./setpoint-dial.js?v=1','./setpoint-dial.css?v=2','./engine.js?v=door1','./sync-controls.css?v=1','./switch-controls.css?v=1','./remote-sync.js?v=control2','./push-client.js?v=diag1','./sync-origin.js?v=door1','./push-sw.js?v=alerta2','./brand-intro.js?v=neon2','./config.js?v=lc1','./guide.js','./manifest.webmanifest?v=lc-neon1','./documentacion.html','./assets/lc-graphite-icon.svg','./assets/lc-graphite-192.png','./assets/lc-graphite-512.png'];
+importScripts('./sync-origin.js?v=door1','./push-sw.js?v=consola1');
+const CACHE = 'control-ambiental-v26:' + self.registration.scope;
+const ASSETS = ['./console-face.css?v=1','./console-face.js?v=1','./historial.css?v=1','./historial-ui.js?v=1','./historial-model.js?v=1','./','./index.html','./lc-neon-brand.css?v=2','./assets/lc-console-circuit.webp','./control-app.css?v=lc1','./dashboard-matte.css?v=2','./control-app.js?v=consola1','./circuit.css?v=2','./topology-ui.js?v=1','./topology-model.js?v=1','./circuit-ui.js?v=3','./circuit-model.js?v=1','./alert-notice.css?v=1','./setpoint-dial.js?v=1','./setpoint-dial.css?v=2','./engine.js?v=door1','./sync-controls.css?v=1','./switch-controls.css?v=1','./remote-sync.js?v=control2','./push-client.js?v=diag1','./sync-origin.js?v=door1','./push-sw.js?v=consola1','./brand-intro.js?v=consola1','./config.js?v=lc1','./guide.js','./manifest.webmanifest?v=consola1','./documentacion.html','./assets/lc-console-192.png','./assets/lc-console-512.png'];
 const URLS = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('control-ambiental-v') && key.endsWith(':' + self.registration.scope) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if(e.request.method!=='GET') return;
   const target=new URL(e.request.url), home=new URL('./',self.registration.scope);
-  const panel=['ambientes','invernadero','camara','oficina','curvas','camaras','alertas'];
+  const panel=['ambientes','invernadero','camara','oficina','curvas','camaras','circuito','alertas'];
   if(e.request.mode==='navigate' && target.origin===home.origin &&
      [home.pathname,home.pathname+'index.html'].includes(target.pathname) &&
      (panel.includes(target.searchParams.get('panel'))||target.searchParams.get('instalar')==='1'||target.searchParams.get('intro')==='1')){

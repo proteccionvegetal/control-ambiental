@@ -106,14 +106,14 @@ try {
   await navigate("");
   assert.equal(await ev("document.querySelector('#lc-intro').open"),false,"once per tab session");
   await until("document.querySelector('#run').textContent.includes('Reanudar')");
-  await ev("sessionStorage.removeItem('lemar:control:intro:v2')");
+  await ev("sessionStorage.removeItem('lemar:control:intro:v3')");
   await cmd("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
   await navigate("");
   assert.equal(await ev("document.querySelector('#lc-intro').open"),false,"reduced motion skips automatic intro");
   await ev("document.querySelector('#lc-replay').click()");
   assert.equal(await ev("document.querySelector('#lc-intro').open"),true,"replay works with reduced motion");
   await ev("document.querySelector('#lc-skip').click()");
-  await ev("sessionStorage.removeItem('lemar:control:intro:v2')");
+  await ev("sessionStorage.removeItem('lemar:control:intro:v3')");
   await cmd("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"no-preference"}]});
   await navigate("?instalar=1");
   await until("document.querySelector('#install-help').open");

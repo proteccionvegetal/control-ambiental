@@ -1,3 +1,4 @@
+import {consoleScale,makeReadingDial,simulationClock} from './console-face.js?v=1';
 import { initHistory } from './historial-ui.js?v=1';
 import { DIAL_START, DIAL_SWEEP, dialValue } from "./setpoint-dial.js?v=1";
 import { PROFILES, createState, step, setSetpoint, setMode, toggleEvent } from "./engine.js?v=door1";
@@ -235,7 +236,7 @@ function notifyDevice(item, test=false){
   if("Notification" in window && Notification.permission==="granted" && navigator.serviceWorker){
     navigator.serviceWorker.ready.then(reg=>reg.showNotification(
       test?"Lemar Control · prueba":"Lemar Control · "+labels[item.profile],
-      {body:item.title,tag:"control-ambiental-"+item.id,icon:"./assets/lc-graphite-192.png",vibrate:[140,90,180]}
+      {body:item.title,tag:"control-ambiental-"+item.id,icon:"./assets/lc-console-192.png",vibrate:[140,90,180]}
     )).catch(()=>{});
   }
 }
@@ -322,13 +323,13 @@ function svgNode(svg, name, attrs, str) {
 }
 const profileKey="lemar:ambiental:perfil-local:v1";
 const accents=["jade","lima","cian","ambar","violeta","fucsia"];
-const fallbackProfile={name:"",area:"",accent:"ambar",photo:""};
+const fallbackProfile={name:"",area:"",accent:"cian",photo:""};
 const cleanText=(value,len)=>typeof value==="string"?value.trim().slice(0,len):"";
 const validProfilePhoto=pic=>typeof pic==="string"&&pic.length<180000&&/^data:image\/webp;base64,[a-z0-9+/=]+$/i.test(pic);
 function loadProfile(){
   try {
     const p=JSON.parse(localStorage.getItem(profileKey) || "{}")||{};
-    return {name:cleanText(p.name,42),area:cleanText(p.area,38),accent:accents.includes(p.accent)?p.accent:"ambar",photo:validProfilePhoto(p.photo)?p.photo:""};
+    return {name:cleanText(p.name,42),area:cleanText(p.area,38),accent:accents.includes(p.accent)?p.accent:"cian",photo:validProfilePhoto(p.photo)?p.photo:""};
   }catch{return {...fallbackProfile};}
 }
 let operator=loadProfile(),photoDraft=operator.photo, photoRevision=0;
@@ -572,6 +573,10 @@ function requestChart() {
 function renderValues() {
   circuitView?.update();
   topologyView?.update();
+  const pageClock=simulationClock(sessions[ids[0]].state.time);
+  $("lc-clock-hour").textContent=pageClock.hour; $("lc-clock-minute").textContent=pageClock.minute;
+  $("lc-clock-day").textContent="DÍA "+pageClock.day; $("lc-clock-face").setAttribute("aria-label",labels[ids[0]]+": día "+pageClock.day+", "+pageClock.hour+":"+pageClock.minute+" simuladas");
+  $("lc-clock-zone").textContent=labels[ids[0]];
   for (const id of ids) {
     const state=sessions[id].state, p=PROFILES[id], view=panels.get(id);
     view.clock.textContent=clock(state.time);
@@ -579,7 +584,11 @@ function renderValues() {
     view.gaugeText.textContent=active+"/"+p.actuators.length;
     view.gaugeBar.setAttribute("stroke-dasharray",100*active/p.actuators.length+" 100");
     view.gauge.setAttribute("aria-label",active+" de "+p.actuators.length+" actuadores encendidos");
-    for (const m of p.metrics) view.metrics[m.id].textContent=fmt(state.values[m.id],m.decimals || 0);
+    for (const m of p.metrics) {
+      const value=state.values[m.id];
+      view.metrics[m.id].number.textContent=fmt(value,m.decimals || 0);
+      view.metrics[m.id].dial?.update(value);
+    }
     for (const a of p.actuators) {
       const item=view.actuators[a.id], on=!!state.actuators[a.id];
       item.classList.toggle("is-on",on);
@@ -647,7 +656,11 @@ function initEnvironments() {
     for(const m of p.metrics) {
       const metric=el("div",undefined,"metric"), value=el("strong"), number=el("b");
       value.append(number,el("small",m.unit));
-      metric.append(el("span",m.label),value);metricGrid.append(metric);view.metrics[m.id]=number;
+      metric.append(el("span",m.label));
+      const dial=consoleScale(m.id)?makeReadingDial(m):null;
+      if(dial){metric.classList.add("lc-meter");metric.append(dial.element);}
+      else metric.classList.add("lc-readout");
+      metric.append(value);metricGrid.append(metric);view.metrics[m.id]={number,dial};
     }
     const modeLabel=el("label","Estrategia","control-mode"), mode=el("select");
     mode.add(new Option("Histéresis","histeresis")); mode.add(new Option("Umbral único","umbral"));

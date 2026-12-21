@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="es-AR">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'self' https://lemar-control-simulacion.leandromartingonzalez8.workers.dev wss://lemar-control-simulacion.leandromartingonzalez8.workers.dev"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17181d">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'self' https://lemar-control-simulacion.leandromartingonzalez8.workers.dev wss://lemar-control-simulacion.leandromartingonzalez8.workers.dev"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12171a">
 <title>Lemar Control</title>
-<link rel="icon" href="./assets/lc-graphite-icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./assets/lc-graphite-192.png">
-<link rel="manifest" href="./manifest.webmanifest?v=lc-neon1">
+<link rel="icon" href="./assets/lc-console-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./assets/lc-console-192.png">
+<link rel="manifest" href="./manifest.webmanifest?v=consola1">
 <link rel="stylesheet" href="./control-app.css?v=lc1">
 <link rel="stylesheet" href="./dashboard-matte.css?v=2">
 <link rel="stylesheet" href="./lc-neon-brand.css?v=2">
@@ -15,26 +15,26 @@
 <link rel="stylesheet" href="./alert-notice.css?v=1">
 <link rel="stylesheet" href="./circuit.css?v=2">
 <link rel="stylesheet" href="./historial.css?v=1">
+<link rel="stylesheet" href="./console-face.css?v=1">
 </head>
 <body>
 <dialog id="lc-intro" class="lcb-intro" aria-labelledby="lc-intro-title">
   <div class="lc-intro-inner lcb-intro-stack">
     <p class="lc-kicker"><span></span> LEMARSCIENCE <b>/</b> PANEL DE OPERACIÓN</p>
     <div class="lcb-intro-emblem">
-      <svg class="lcb-energy" viewBox="0 0 360 225" aria-hidden="true" focusable="false">
-        <path class="lcb-energy-trace" pathLength="100" d="M39 153C9 137 72 73 153 50C219 32 309 33 325 60C343 93 275 148 210 167C139 189 77 183 39 153Z"/>
-        <path class="lcb-energy-trace lcb-energy-echo" pathLength="100" d="M62 81C65 53 137 44 215 72C281 98 318 140 296 157C275 177 202 162 136 137C89 119 63 98 62 81Z"/>
-        <g class="lcb-sparks"><circle cx="39" cy="153" r="2"/><circle cx="209" cy="164" r="2.4"/><circle cx="325" cy="60" r="2.1"/></g>
+      <svg class="lcb-energy" viewBox="0 0 256 256" aria-hidden="true" focusable="false">
+        <path class="lcb-energy-trace" pathLength="100" d="M16 240V210Q16 200 27 189L166 50Q178 38 178 23V10 M67 240V209Q67 196 80 184L215 49Q221 43 221 30V18"/>
+        <path class="lcb-energy-trace lcb-energy-echo" pathLength="100" d="M111 219V185Q111 174 124 161L177 107Q188 96 199 108L227 135H241"/>
       </svg>
-      <img class="lcb-intro-symbol" src="./assets/lc-neon-m.svg" alt="" width="360" height="225">
+      <img class="lcb-intro-symbol" src="./assets/lc-console-circuit.webp" alt="" width="360" height="360">
     </div>
-    <h2 id="lc-intro-title"><img class="lcb-intro-word" src="./assets/lc-verge-wordmark.svg" alt="Lemar Control" width="1136" height="100"></h2>
+    <h2 id="lc-intro-title"><span class="lcb-intro-word">Lemar Control</span></h2>
     <p class="lc-subtitle">MONITOREO AMBIENTAL</p>
     <button id="lc-skip" type="button" autofocus>Omitir intro <span aria-hidden="true">→</span></button>
   </div>
 </dialog>
 <a class="skip" href="#contenido">Ir al contenido</a>
-<header class="top"><div class="brand"><img src="./assets/lc-graphite-icon.svg" alt="" width="44" height="44"><div><strong id="brand">Lemar Control</strong><small>SIMULACIÓN · LEMARSCIENCE</small></div></div><div class="top-actions"><a class="alert-jump" href="#bandeja">Avisos <span id="quick-unread" class="badge" aria-label="no revisados">0</span></a><a href="./documentacion.html">Guía</a><button id="install" class="install-action" type="button" aria-controls="install-help">Instalar app</button><button class="top-profile" type="button" data-open-profile aria-controls="profile-dialog" aria-label="Abrir mi perfil"><span class="avatar"><img alt="" data-profile-photo hidden><span data-profile-initials>LC</span></span><span class="top-profile-name" data-profile-name>Operador local</span></button></div></header>
+<header class="top"><div class="brand"><img src="./assets/lc-console-192.png" alt="" width="44" height="44"><div><strong id="brand">Lemar Control</strong><small>SIMULACIÓN · LEMARSCIENCE</small></div></div><div class="top-actions"><a class="alert-jump" href="#bandeja">Avisos <span id="quick-unread" class="badge" aria-label="no revisados">0</span></a><a href="./documentacion.html">Guía</a><button id="install" class="install-action" type="button" aria-controls="install-help">Instalar app</button><button class="top-profile" type="button" data-open-profile aria-controls="profile-dialog" aria-label="Abrir mi perfil"><span class="avatar"><img alt="" data-profile-photo hidden><span data-profile-initials>LC</span></span><span class="top-profile-name" data-profile-name>Operador local</span></button></div></header>
 <div class="workspace"><aside class="sidebar" aria-label="Barra lateral"><div class="sidebar-caption">CENTRO AMBIENTAL</div><nav class="rail" aria-label="Secciones"><a href="#resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8v9H3zM9 20v-6h6v6"/></svg><span>Inicio</span></a><a href="#ambientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="15" width="18" height="5" rx="1"/></svg><span>Ambientes</span></a><a href="#curvas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M6 15l4-5 4 2 6-7"/><circle cx="20" cy="5" r="1"/></svg><span>Curvas</span></a><a href="#camaras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></svg><span>Cámaras</span></a><a href="#historial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true"><path d="M4 19h16M7 16V9m5 7V5m5 11v-5"/></svg><span>Historial</span></a><a href="#circuito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="9" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M8 5.5h4v13H8m4-7h4"/></svg><span>Circuito</span></a><a href="#bandeja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16h14l-2-3V9a5 5 0 0 0-10 0v4zM10 20h4"/></svg><span>Alertas</span></a><a href="#windows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M9 21h6m-3-4v4"/></svg><span>Monitores</span></a></nav><div class="sidebar-note"><span class="eye-dot"></span><strong>Modo simulación</strong><small>Sin equipos conectados</small></div><button type="button" class="sidebar-profile" data-open-profile><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span>Mi perfil</span></button></aside><main id="contenido">
 <div class="notice"><strong>Modo simulación</strong><span>Lecturas ficticias. No controla equipos reales. El envío de avisos a otro dispositivo es opcional.</span></div>
 
@@ -56,7 +56,13 @@
   <p id="push-result" class="muted" role="status"></p>
 </div>
 </section>
-<section class="intro lcb-dashboard-intro" id="resumen" aria-labelledby="zone-name"><div><span class="eyebrow">PANEL DE OPERACIÓN</span><h1 id="zone-name"><img class="lcb-dash-wordmark" src="./assets/lc-verge-wordmark.svg" alt="Lemar Control" width="1136" height="100"></h1><p id="zone-description">Invernadero, cámara controlada y oficina en el mismo tablero.</p><nav class="console-nav" aria-label="Ir a una sección"><span class="status" id="run-status"></span><a class="console-link" href="#ambientes">Ambientes</a><a class="console-link" href="#curvas">Curvas</a><a class="console-link" href="#historial">Historial</a><a class="console-link" href="#camaras">Cámaras</a><a class="console-link" href="#bandeja">Alertas</a><button id="lc-replay" type="button" hidden>Ver intro</button></nav></div><div class="hero-visual lcb-hero" aria-hidden="true"><div class="lcb-hero-platform"><img class="lcb-hero-symbol" src="./assets/lc-neon-m.svg" alt="" width="360" height="225"></div><span>RED AMBIENTAL <b>·</b> DEMO</span></div></section>
+<section class="intro lcb-dashboard-intro" id="resumen" aria-labelledby="zone-name"><div><span class="eyebrow">PANEL DE OPERACIÓN</span><h1 id="zone-name"><span class="lcb-dash-wordmark">Lemar Control</span></h1><p id="zone-description">Invernadero, cámara controlada y oficina en el mismo tablero.</p><nav class="console-nav" aria-label="Ir a una sección"><span class="status" id="run-status"></span><a class="console-link" href="#ambientes">Ambientes</a><a class="console-link" href="#curvas">Curvas</a><a class="console-link" href="#historial">Historial</a><a class="console-link" href="#camaras">Cámaras</a><a class="console-link" href="#bandeja">Alertas</a><button id="lc-replay" type="button" hidden>Ver intro</button></nav></div><div class="hero-visual lcb-hero" aria-hidden="true"><div class="lcb-hero-platform"><img class="lcb-hero-symbol" src="./assets/lc-console-circuit.webp" alt="" width="360" height="360"></div><span>RED AMBIENTAL <b>·</b> DEMO</span></div></section>
+<section class="panel lc-clock-module" aria-labelledby="lc-clock-title">
+  <div><span class="eyebrow">RELOJ DE LA SIMULACIÓN</span><h2 id="lc-clock-title">Tiempo del modelo</h2><small id="lc-clock-zone"></small></div>
+  <div id="lc-clock-face" class="lc-clock-display" role="img" aria-label="Reloj de la simulación">
+    <span id="lc-clock-hour" class="lc-clock-digit" aria-hidden="true">08</span><span id="lc-clock-minute" class="lc-clock-digit" aria-hidden="true">00</span><span id="lc-clock-day" class="lc-clock-date" aria-hidden="true">DÍA 1</span>
+  </div>
+</section>
 <section class="quick-grid" aria-label="Indicadores del tablero">
 <article class="panel quick-card quick-rings"><div><span class="eyebrow">ACTUADORES</span><h2 id="summary-actuators">0 / 13</h2><p>Equipos simulados encendidos</p></div><div id="overview-rings"></div></article>
 <a class="panel quick-card" href="#camaras"><span class="eyebrow">CÁMARAS</span><strong id="summary-cameras">3 / 3</strong><p>Vistas simuladas con señal</p></a>
@@ -178,8 +184,8 @@ App:
 <footer><span>LEMAR CONTROL · SIMULACIÓN AMBIENTAL</span><a href="./documentacion.html">Cómo funciona</a></footer>
 <dialog id="install-help" aria-labelledby="install-title"><header class="profile-head"><div><span class="eyebrow">ACCESO DIRECTO</span><h2 id="install-title">Instalar Lemar Control</h2></div><button id="install-close" type="button" aria-label="Cerrar ayuda de instalación">Cerrar</button></header><p id="install-note" class="muted">Si el navegador no abre la instalación automáticamente, usá su menú:</p><ul id="install-manual" class="install-manual"><li><strong>Chrome en PC:</strong> ⋮ → Transmitir, guardar y compartir → Instalar página como app.</li><li><strong>Edge en PC:</strong> ⋯ → Aplicaciones → Instalar este sitio como una aplicación.</li><li><strong>Chrome en Android:</strong> ⋮ → Agregar a la pantalla principal → Instalar.</li><li><strong>Safari en iPhone:</strong> Compartir → Agregar a pantalla de inicio.</li></ul><p class="muted">Si ya la instalaste en Windows, buscá Lemar Control en el menú Inicio.</p></dialog><noscript>Activá JavaScript para usar el simulador.</noscript>
 <script src="./config.js?v=lc1"></script>
-<script src="./brand-intro.js?v=neon2" defer></script>
+<script src="./brand-intro.js?v=consola1" defer></script>
 <script src="./sync-origin.js?v=door1"></script>
-<script type="module" src="./control-app.js?v=hist1"></script>
+<script type="module" src="./control-app.js?v=consola1"></script>
 </body>
 </html>
