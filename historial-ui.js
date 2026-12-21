@@ -150,6 +150,7 @@ export function initHistory({root,ids,profiles,isViewer}) {
   });
   by('today').addEventListener('click',()=>{refreshDays(true);render();});
   addEventListener('hashchange',()=>{if(location.hash==='#historial')render();});
+  document.addEventListener('tago-section-change',()=>{if(location.hash==='#historial')render();});
   render();
   return {capture,reset,render};
 }
