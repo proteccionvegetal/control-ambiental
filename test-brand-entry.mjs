@@ -47,7 +47,7 @@ try {
   await cmd("Emulation.setDeviceMetricsOverride",{width:393,height:852,deviceScaleFactor:1,mobile:true});
   await navigate("");
   await until("document.querySelector('#lc-intro').open");
-  assert.equal(await ev("document.title"),"Lemar Control");
+  assert.equal(await ev("document.title"),"Tago Sistem");
   assert.equal(await ev("document.activeElement.id"),"lc-skip");
   assert.equal(await ev("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   await ev("document.querySelector('#lc-skip').click()");

@@ -23,7 +23,7 @@ test("recognized push shows branded title, same dedupe tag and no arbitrary cont
  const sw=install("https://worker.invalid");
  await sw.emit({...example,title:"text not approved"});
  const [title,data]=sw.fired[0];
- assert.equal(title,"Lemar Control · Invernadero");
+ assert.equal(title,"Tago Sistem · Invernadero");
  assert.equal(data.body,"Puerta abierta simulada.");
  assert.equal(data.tag,"control-ambiental-"+example.id);
  assert.equal(data.renotify,false);

@@ -1,1 +1,1 @@
-window.AMBIENTE_CONFIG = Object.freeze({"profile":null,"title":"Lemar Control"});
+window.AMBIENTE_CONFIG = Object.freeze({"profile":null,"title":"Tago Sistem"});

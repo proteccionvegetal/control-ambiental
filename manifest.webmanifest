@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Lemar Control",
-  "short_name": "Lemar Control",
+  "name": "Tago Sistem",
+  "short_name": "Tago Sistem",
   "description": "Aplicación web de los tres simuladores y su bandeja central de alertas.",
   "lang": "es-AR",
   "start_url": "./",

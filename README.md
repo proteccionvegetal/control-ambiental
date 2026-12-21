@@ -1,4 +1,4 @@
-# Control Ambiental · LemarScience
+# Tago Sistem · Control Ambiental
 
 App web instalable para simular Invernadero 1, Salón de cámara controlada para plantas y Oficina. Usa únicamente escenarios y lecturas ficticias. No hay conexión a equipos, secretos, usuarios, backend, Telegram ni push. Abrí [la guía para usarla y entender las decisiones del modelo](./documentacion.html).
 
@@ -42,3 +42,7 @@ La primera captura en esta versión usa los minutos recientes disponibles, ancla
 ## Consola gráfica
 
 La portada muestra el reloj **simulado** del primer ambiente configurado. En Ambientes, las agujas de temperatura y humedad representan lecturas, no objetivos; los diales de objetivo siguen en Control automático. El aspecto de grafito se conserva en las otras secciones y el acento del perfil sigue siendo personalizable.
+
+## Consola en una pantalla
+
+El menú cambia la sección sin desplazar el tablero. En Ambientes hay pestañas por zona y por tipo de control; Curvas conserva las doce lecturas en Todas. Los datos largos se pueden desplazar dentro del panel. Vínculo, instalación y ventanas separadas siguen en Monitores. La URL, el identificador de la app instalable y las claves de almacenamiento se mantienen para conservar vínculos y datos.

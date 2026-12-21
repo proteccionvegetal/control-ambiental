@@ -1,4 +1,4 @@
-// Load as a same-origin classic script from the existing Lemar Control service worker.
+// Load as a same-origin classic script from the existing Tago Sistem service worker.
 (() => {
   const area = {
     invernadero: 'Invernadero', camara: 'Cámara controlada', oficina: 'Oficina',
@@ -33,7 +33,7 @@
     } catch {}
     const destination = new URL('./', self.registration.scope).href;
     e.waitUntil(self.registration.showNotification(
-      item ? 'Lemar Control · ' + area[item.area] : 'Lemar Control', {
+      item ? 'Tago Sistem · ' + area[item.area] : 'Tago Sistem', {
         body: item ? body[item.code] : 'Hay una novedad en el simulador.',
         icon: new URL('assets/lc-console-192.png', destination).href,
         badge: new URL('assets/lc-console-192.png', destination).href,

@@ -46,7 +46,7 @@ try {
   const navigate=async path=>{const previous=await ev("performance.timeOrigin");await cmd("Page.navigate",{url:site+path});await until(`performance.timeOrigin!==${previous} && document.readyState!=='loading'`);};
   await cmd("Emulation.setDeviceMetricsOverride",{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await navigate("");
-  await until("document.querySelector('#lc-intro').open && document.querySelector('.lcb-intro-word').textContent.includes('Lemar Control')");
+  await until("document.querySelector('#lc-intro').open && document.querySelector('.lcb-intro-word').textContent.includes('Tago Sistem')");
   await sleep(1800);
   const saveShot=async file=>writeFileSync(file,Buffer.from((await cmd("Page.captureScreenshot",{format:"png",captureBeyondViewport:false})).data,"base64"));
   await saveShot("lemar-neon-intro.png");
@@ -58,11 +58,11 @@ try {
   await cmd("Emulation.setDeviceMetricsOverride",{width:393,height:852,deviceScaleFactor:1,mobile:true});
   await navigate("");
   await until("document.querySelector('#lc-intro').open");
-  assert.equal(await ev("document.title"),"Lemar Control");
+  assert.equal(await ev("document.title"),"Tago Sistem");
   assert.equal(await ev("document.activeElement.id"),"lc-skip");
   assert.equal(await ev("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   assert.equal(await ev("document.querySelector('.orb-device')"),null);
-  await until("document.querySelector('.lcb-intro-word').textContent.includes('Lemar Control')");
+  await until("document.querySelector('.lcb-intro-word').textContent.includes('Tago Sistem')");
   await sleep(1800);
   await saveShot("lemar-neon-mobile.png");
   await ev("document.querySelector('#lc-skip').click()");
@@ -77,7 +77,7 @@ try {
   await until("document.querySelector('#run').textContent.includes('Reanudar')");
   await ev("document.querySelector('#lc-replay').click()");
   await until("document.querySelector('#lc-intro').open && document.querySelector('.lcb-intro-symbol').naturalWidth > 0");
-  assert.equal(await ev("document.querySelector('.lcb-intro-word').textContent"),"Lemar Control");
+  assert.equal(await ev("document.querySelector('.lcb-intro-word').textContent"),"Tago Sistem");
   await ev("document.querySelector('#lc-skip').click()");
   assert.equal(await ev("document.querySelector('#lc-intro').open"),false);
   await navigate("?intro=1");
