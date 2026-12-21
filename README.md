@@ -32,3 +32,9 @@ Cada minuto simulado actualiza un estado independiente. El gráfico muestra las 
 4. Abrí un despliegue individual: debe verse solo su zona. Si comparte origen con el panel central, comprobá que un aviso aparezca por el evento de almacenamiento.
 5. En móvil, verificá que se puedan tocar los botones sin desplazamiento horizontal. Después de una primera carga, probá instalando (si lo ofrece el navegador) y reabriendo sin internet.
 6. No tomes la demo como garantía de seguridad para cargas eléctricas o ejecución de automatismos reales.
+
+## Historial y ciclos
+
+En **Historial**, elegí ambiente, variable y fechas inclusivas. Podés agrupar por día, mes, año o ciclo entero. Mínima y máxima salen de las muestras disponibles, y la media es suma de lecturas / cantidad. Los gráficos no conectan períodos vacíos. Si configurás los límites de un cultivo para una variable, se cuentan los días que registraron algún valor por debajo o por encima, con denominador de días observados.
+
+La primera captura en esta versión usa los minutos recientes disponibles, ancla el último día virtual a la fecha actual en Argentina y sigue el reloj de la simulación. Las fechas no son fechas de mediciones reales; los reinicios empiezan un día nuevo sin reemplazar el registro anterior. El historial conserva hasta cinco años virtuales y los ciclos guardados se limitan a 100 por navegador. No se transfieren mediante el vínculo y no se registra telemetría física. Abrí el historial y pulsá **Graficar y analizar** para consultar las últimas muestras acumuladas.

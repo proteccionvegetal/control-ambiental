@@ -1,10 +1,11 @@
+import { initHistory } from './historial-ui.js?v=1';
 import { DIAL_START, DIAL_SWEEP, dialValue } from "./setpoint-dial.js?v=1";
 import { PROFILES, createState, step, setSetpoint, setMode, toggleEvent } from "./engine.js?v=door1";
 import { initCircuit } from "./circuit-ui.js?v=3";
 import { initTopology } from "./topology-ui.js?v=1";
 import { createRemoteSync } from "./remote-sync.js?v=control2";
 import { wirePush,androidChrome } from "./push-client.js?v=diag1";
-let circuitView=null,topologyView=null;
+let circuitView=null,topologyView=null,historyView=null;
 let remoteSync=null, parking=null, remoteInbox=[], remoteSeen=new Set(), remoteKnown=new Set();
 let commandAcks=[];
 const isBlocked=()=>isViewer()&&!remoteSync?.canControl;
@@ -722,7 +723,7 @@ function initEnvironments() {
     addSection(card,"Escenarios",events);
     const reset=el("button","Reiniciar este ambiente","reset-env");reset.type="button";
     reset.addEventListener("click",()=>transact(()=>{
-      sessions[id]=session(id);persist(true);renderValues();feedback(labels[id]+": reiniciado a las 08:00.");
+      sessions[id]=session(id);historyView?.reset(id,sessions[id].history[0]);persist(true);renderValues();feedback(labels[id]+": reiniciado a las 08:00.");
     }));
     card.append(reset);view.reset=reset;
     panels.set(id,view);$("environment-grid").append(card);
@@ -732,11 +733,14 @@ function advance(ticks,urgent=false) {
   const added = [];
   for (const id of ids) {
     const s=sessions[id];
+    const capture=s.history.slice();
     for (let k=0;k<ticks;k++) {
       s.state=step(s.state);
       s.history.push({ time:s.state.time, values:s.state.values });
+      capture.push(s.history.at(-1));
       if(s.history.length>91) s.history.shift();
     }
+    historyView?.capture(id,capture);
     added.push(...acceptAlerts(id));
   }
   const published=publish(added);
@@ -834,6 +838,7 @@ circuitView=initCircuit({root:$("circuito"),ids,profiles:PROFILES,labels,clock,g
   getRunning:()=>running,
   getSource:()=>isViewer()?($("remote-status").textContent||"Esperando la PC"):remoteSync?.owner?($("remote-status").textContent||"Simulación de esta PC"):"Simulación en este navegador"});
 topologyView=initTopology({root:$("circuito"),ids,profiles:PROFILES,labels,clock,getState:id=>sessions[id].state,getRunning:()=>running});
+historyView=initHistory({root:$("historial"),ids,profiles:PROFILES,isViewer});
 initEnvironments(); initCharts(); initCameras(); initWindows(); initProfile(); initOverview(); initVisualEffects(); renderValues(); renderAlerts();
 $("sync-scope").textContent=sharedLocally ? "Sincronizado en este perfil del navegador" : "Solo esta ventana";
 let tickQueued=false;
@@ -920,12 +925,14 @@ function initRemote() {
     enter(){
       parking=structuredClone({...simulationSnapshot(), lastTickMs});
       for(const [key,popup] of detached) { popup.close(); setDetached(key,null); }
+      historyView?.render();
       renderValues();
       renderAlerts();
     },
     leave(){
       const original=parking;
       parking=null;
+      historyView?.render();
       applySnapshot(original);
       restore();
       lastTickMs=Date.now();

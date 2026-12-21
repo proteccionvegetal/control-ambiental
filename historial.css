@@ -1,0 +1,26 @@
+.lc-history{grid-area:auto;min-width:0;margin:1.15rem 0;scroll-margin-top:5rem;padding:clamp(.85rem,2vw,1.5rem)}
+.lc-history [hidden]{display:none!important}
+.lc-h-form,.lc-h-cycle{border:1px solid #54505a;border-radius:10px;padding:.85rem;margin:.8rem 0;background:#15161a}
+.lc-h-fields,.lc-h-data{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:.65rem}
+.lc-h-fields label{display:grid;gap:.32rem;min-width:0;font-size:.83rem;color:#e0dde1}
+.lc-h-fields :is(input,select){width:100%;min-width:0;box-sizing:border-box;min-height:42px;padding:.35rem .55rem;border:1px solid #5b5960;border-radius:6px;background:#22232a;color:#f6f5f4;color-scheme:dark;font:inherit}
+.lc-h-fields :is(input,select,button):focus-visible,.lc-history summary:focus-visible{outline:2px solid #ffab63;outline-offset:2px}
+.lc-history summary{cursor:pointer;font-weight:650;min-height:27px}
+.lc-h-cycle .lc-h-fields{margin:.65rem 0}
+.lc-h-actions,.lc-h-legend{display:flex;flex-wrap:wrap;gap:.65rem}
+.lc-h-actions :first-child{border-color:#ffab63;color:#ffcf9e}
+.lc-h-data>div{display:grid;gap:.2rem;padding:.65rem;border:1px solid #54505a;border-radius:8px;background:#181a21}
+.lc-h-data:empty,.lc-h-notice:empty,.lc-h-plot:empty{display:none}
+.lc-h-data strong{font-size:clamp(1rem,2.8vw,1.6rem);color:#fff}
+.lc-h-notice{color:#ffd08e}
+.lc-h-legend{margin-top:.75rem;font-size:.85rem;color:#e5e7ea}
+.lc-h-legend span:before{content:'';display:inline-block;width:.7rem;height:.7rem;margin-right:.35rem;border-radius:50%;background:#75caff}
+.lc-h-legend span:nth-child(2):before{background:#76e1b0}.lc-h-legend span:nth-child(3):before{background:#ffab63}
+.lc-h-plot svg{width:100%;height:auto;display:block;background:#181a21;border-radius:8px;margin:.55rem 0}
+.lc-h-plot text{fill:#e0e2e7;font:14px system-ui,sans-serif}
+.lc-h-grid{stroke:#40434d;stroke-width:1}
+.lc-h-scroll{overflow:auto}.lc-h-scroll table{width:100%;border-collapse:collapse;text-align:left}.lc-h-scroll :is(th,td){padding:.45rem .6rem;white-space:nowrap;border-bottom:1px solid #4b4b55}
+.lc-h-method{margin-top:.65rem}
+body[data-panel] #historial{display:none}
+@media(max-width:550px){.lc-h-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-h-data{grid-template-columns:repeat(3,minmax(0,1fr))}.lc-h-plot text{font-size:20px}}
+@media(max-width:340px){.lc-h-fields{grid-template-columns:minmax(0,1fr)}}

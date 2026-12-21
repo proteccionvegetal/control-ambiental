@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="./setpoint-dial.css?v=2">
 <link rel="stylesheet" href="./alert-notice.css?v=1">
 <link rel="stylesheet" href="./circuit.css?v=2">
+<link rel="stylesheet" href="./historial.css?v=1">
 </head>
 <body>
 <dialog id="lc-intro" class="lcb-intro" aria-labelledby="lc-intro-title">
@@ -34,7 +35,7 @@
 </dialog>
 <a class="skip" href="#contenido">Ir al contenido</a>
 <header class="top"><div class="brand"><img src="./assets/lc-graphite-icon.svg" alt="" width="44" height="44"><div><strong id="brand">Lemar Control</strong><small>SIMULACIÓN · LEMARSCIENCE</small></div></div><div class="top-actions"><a class="alert-jump" href="#bandeja">Avisos <span id="quick-unread" class="badge" aria-label="no revisados">0</span></a><a href="./documentacion.html">Guía</a><button id="install" class="install-action" type="button" aria-controls="install-help">Instalar app</button><button class="top-profile" type="button" data-open-profile aria-controls="profile-dialog" aria-label="Abrir mi perfil"><span class="avatar"><img alt="" data-profile-photo hidden><span data-profile-initials>LC</span></span><span class="top-profile-name" data-profile-name>Operador local</span></button></div></header>
-<div class="workspace"><aside class="sidebar" aria-label="Barra lateral"><div class="sidebar-caption">CENTRO AMBIENTAL</div><nav class="rail" aria-label="Secciones"><a href="#resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8v9H3zM9 20v-6h6v6"/></svg><span>Inicio</span></a><a href="#ambientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="15" width="18" height="5" rx="1"/></svg><span>Ambientes</span></a><a href="#curvas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M6 15l4-5 4 2 6-7"/><circle cx="20" cy="5" r="1"/></svg><span>Curvas</span></a><a href="#camaras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></svg><span>Cámaras</span></a><a href="#circuito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="9" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M8 5.5h4v13H8m4-7h4"/></svg><span>Circuito</span></a><a href="#bandeja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16h14l-2-3V9a5 5 0 0 0-10 0v4zM10 20h4"/></svg><span>Alertas</span></a><a href="#windows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M9 21h6m-3-4v4"/></svg><span>Monitores</span></a></nav><div class="sidebar-note"><span class="eye-dot"></span><strong>Modo simulación</strong><small>Sin equipos conectados</small></div><button type="button" class="sidebar-profile" data-open-profile><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span>Mi perfil</span></button></aside><main id="contenido">
+<div class="workspace"><aside class="sidebar" aria-label="Barra lateral"><div class="sidebar-caption">CENTRO AMBIENTAL</div><nav class="rail" aria-label="Secciones"><a href="#resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8v9H3zM9 20v-6h6v6"/></svg><span>Inicio</span></a><a href="#ambientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="15" width="18" height="5" rx="1"/></svg><span>Ambientes</span></a><a href="#curvas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M6 15l4-5 4 2 6-7"/><circle cx="20" cy="5" r="1"/></svg><span>Curvas</span></a><a href="#camaras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></svg><span>Cámaras</span></a><a href="#historial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true"><path d="M4 19h16M7 16V9m5 7V5m5 11v-5"/></svg><span>Historial</span></a><a href="#circuito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="9" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M8 5.5h4v13H8m4-7h4"/></svg><span>Circuito</span></a><a href="#bandeja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16h14l-2-3V9a5 5 0 0 0-10 0v4zM10 20h4"/></svg><span>Alertas</span></a><a href="#windows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M9 21h6m-3-4v4"/></svg><span>Monitores</span></a></nav><div class="sidebar-note"><span class="eye-dot"></span><strong>Modo simulación</strong><small>Sin equipos conectados</small></div><button type="button" class="sidebar-profile" data-open-profile><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span>Mi perfil</span></button></aside><main id="contenido">
 <div class="notice"><strong>Modo simulación</strong><span>Lecturas ficticias. No controla equipos reales. El envío de avisos a otro dispositivo es opcional.</span></div>
 
 <section id="remote-sync" class="panel remote-sync" aria-labelledby="remote-title" hidden>
@@ -55,7 +56,7 @@
   <p id="push-result" class="muted" role="status"></p>
 </div>
 </section>
-<section class="intro lcb-dashboard-intro" id="resumen" aria-labelledby="zone-name"><div><span class="eyebrow">PANEL DE OPERACIÓN</span><h1 id="zone-name"><img class="lcb-dash-wordmark" src="./assets/lc-verge-wordmark.svg" alt="Lemar Control" width="1136" height="100"></h1><p id="zone-description">Invernadero, cámara controlada y oficina en el mismo tablero.</p><nav class="console-nav" aria-label="Ir a una sección"><span class="status" id="run-status"></span><a class="console-link" href="#ambientes">Ambientes</a><a class="console-link" href="#curvas">Curvas</a><a class="console-link" href="#camaras">Cámaras</a><a class="console-link" href="#bandeja">Alertas</a><button id="lc-replay" type="button" hidden>Ver intro</button></nav></div><div class="hero-visual lcb-hero" aria-hidden="true"><div class="lcb-hero-platform"><img class="lcb-hero-symbol" src="./assets/lc-neon-m.svg" alt="" width="360" height="225"></div><span>RED AMBIENTAL <b>·</b> DEMO</span></div></section>
+<section class="intro lcb-dashboard-intro" id="resumen" aria-labelledby="zone-name"><div><span class="eyebrow">PANEL DE OPERACIÓN</span><h1 id="zone-name"><img class="lcb-dash-wordmark" src="./assets/lc-verge-wordmark.svg" alt="Lemar Control" width="1136" height="100"></h1><p id="zone-description">Invernadero, cámara controlada y oficina en el mismo tablero.</p><nav class="console-nav" aria-label="Ir a una sección"><span class="status" id="run-status"></span><a class="console-link" href="#ambientes">Ambientes</a><a class="console-link" href="#curvas">Curvas</a><a class="console-link" href="#historial">Historial</a><a class="console-link" href="#camaras">Cámaras</a><a class="console-link" href="#bandeja">Alertas</a><button id="lc-replay" type="button" hidden>Ver intro</button></nav></div><div class="hero-visual lcb-hero" aria-hidden="true"><div class="lcb-hero-platform"><img class="lcb-hero-symbol" src="./assets/lc-neon-m.svg" alt="" width="360" height="225"></div><span>RED AMBIENTAL <b>·</b> DEMO</span></div></section>
 <section class="quick-grid" aria-label="Indicadores del tablero">
 <article class="panel quick-card quick-rings"><div><span class="eyebrow">ACTUADORES</span><h2 id="summary-actuators">0 / 13</h2><p>Equipos simulados encendidos</p></div><div id="overview-rings"></div></article>
 <a class="panel quick-card" href="#camaras"><span class="eyebrow">CÁMARAS</span><strong id="summary-cameras">3 / 3</strong><p>Vistas simuladas con señal</p></a>
@@ -134,6 +135,41 @@ App:
     <div id="lc-circuit-report-body"></div>
   </div>
 </section>
+<section id="historial" class="panel lc-history" aria-labelledby="lc-h-title">
+ <header class="section-top"><div><span class="eyebrow">REGISTRO AMBIENTAL · SIMULACIÓN</span><h2 id="lc-h-title">Historial y ciclos de cultivo</h2></div></header>
+ <p class="muted">Usa el calendario virtual del simulador, no mediciones de sensores reales. Las lecturas y los ciclos se guardan en este navegador. No se rellenan los días sin datos.</p>
+ <form id="lc-h-form" class="lc-h-form">
+   <div class="lc-h-fields">
+    <label>Ambiente<select id="lc-h-zone"></select></label>
+    <label>Variable<select id="lc-h-metric"></select></label>
+    <label>Agrupar por<select id="lc-h-group"><option value="day">Día</option><option value="month">Mes</option><option value="year">Año</option><option value="cycle">Ciclo completo</option></select></label>
+    <label>Desde<input type="date" id="lc-h-from" required></label>
+    <label>Hasta<input type="date" id="lc-h-to" required></label>
+   </div>
+   <details class="lc-h-cycle" open><summary>Ciclo de cultivo y rangos</summary>
+    <div class="lc-h-fields">
+     <label>Ciclo guardado<select id="lc-h-cycle"></select></label>
+     <label>Cultivo / nombre del ciclo<input id="lc-h-name" maxlength="80" placeholder="Ej.: Maíz · primavera"></label>
+     <label>Etapa (opcional)<input id="lc-h-stage" maxlength="80" placeholder="Ej.: VE a V3"></label>
+     <label>Límite inferior<input type="number" step="any" inputmode="decimal" id="lc-h-low"></label>
+     <label>Límite superior<input type="number" step="any" inputmode="decimal" id="lc-h-high"></label>
+    </div>
+    <p class="muted">Los límites son opcionales y se guardan para cada variable. Unidad actual: <strong id="lc-h-unit"></strong>. Cargá los valores de tu protocolo; la app no supone rangos agronómicos.</p>
+    <button id="lc-h-save" type="button">Guardar ciclo</button>
+   </details>
+   <div class="lc-h-actions"><button type="submit" id="lc-h-apply">Graficar y analizar</button><button type="button" id="lc-h-today">Últimos 30 días simulados</button></div>
+ </form>
+ <p id="lc-h-error" class="lc-h-notice" role="status"></p>
+ <p id="lc-h-status" class="muted" aria-live="polite"></p>
+ <div id="lc-h-data" class="lc-h-data"></div>
+ <div id="lc-h-legend" class="lc-h-legend" hidden><span>Mínima</span><span>Media</span><span>Máxima</span></div>
+ <div id="lc-h-plot" class="lc-h-plot"></div>
+ <p id="lc-h-analysis" class="muted"></p>
+ <details id="lc-h-table" class="lc-h-table" hidden><summary>Ver tabla de valores</summary><div class="lc-h-scroll">
+  <table><thead><tr><th scope="col">Período</th><th scope="col">Mínima</th><th scope="col">Media</th><th scope="col">Máxima</th><th scope="col">Lecturas</th><th scope="col">Días con datos</th></tr></thead><tbody id="lc-h-rows"></tbody></table>
+ </div></details>
+ <details class="lc-h-method"><summary>Cómo se calcula</summary><p class="muted">La media es el promedio de las lecturas disponibles, no el promedio de la mínima y la máxima. Los cortes de día, mes y año siguen el calendario virtual. Si reiniciás un ambiente, el registro anterior queda y la nueva corrida empieza en un nuevo día virtual. Se conservan hasta cinco años simulados por ambiente; vincular otro dispositivo no copia este historial.</p></details>
+</section>
 <div class="layout">
 <section class="panel trend" id="curvas" aria-labelledby="trend-title"><div class="section-top"><div><span class="eyebrow">TELEMETRÍA</span><h2 id="trend-title">Todas las curvas</h2></div><a href="#camaras">Ir a cámaras</a></div><p id="chart-note" class="muted">Hasta 90 minutos simulados. Cada variable conserva su propia escala y unidad.</p><div id="chart"></div></section>
 <section class="panel camera-panel" id="camaras" aria-labelledby="camera-title"><div class="section-top"><div><span class="eyebrow">VISTA REMOTA · DEMO</span><h2 id="camera-title">Cámaras</h2></div></div><p class="muted">Vistas ilustradas. No son video en vivo: no hay cámaras conectadas ni grabación.</p><div id="camera-grid" class="camera-grid"></div></section>
@@ -144,6 +180,6 @@ App:
 <script src="./config.js?v=lc1"></script>
 <script src="./brand-intro.js?v=neon2" defer></script>
 <script src="./sync-origin.js?v=door1"></script>
-<script type="module" src="./control-app.js?v=topo2"></script>
+<script type="module" src="./control-app.js?v=hist1"></script>
 </body>
 </html>
