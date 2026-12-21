@@ -18,3 +18,12 @@ test("all institutional marks, navigation styles and script are cached for the i
   }
   assert.match(sw,/tago-console\.js\?v=2/);
 });
+
+test("Android usa pantalla completa instalada sin cambiar la identidad web",()=>{
+ const pc=JSON.parse(read("./manifest.webmanifest")), phone=JSON.parse(read("./manifest-mobile.webmanifest"));
+ assert.equal(pc.display,"standalone");assert.equal(phone.display,"fullscreen");
+ for(const key of ["id","scope","start_url"]) assert.equal(phone[key],pc[key]);
+ assert.match(read("./index.html"),/Entrar en navegador/);
+ assert.doesNotMatch(read("./index.html"),/Omitir intro/);
+ assert.match(read("./sw.js"),/manifest-mobile\.webmanifest\?v=1/);
+});

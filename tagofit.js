@@ -38,7 +38,10 @@ function fitPanels(){
  const bar=document.createElement("nav");
  bar.className="fit-navigation";bar.hidden=true;bar.setAttribute("aria-label","Páginas de la sección");
  const previous=document.createElement("button"), next=document.createElement("button"), label=document.createElement("output");
- previous.type=next.type="button";previous.textContent="‹ Anterior";next.textContent="Siguiente ›";
+ previous.type=next.type="button";
+ previous.setAttribute("aria-label","Anterior");next.setAttribute("aria-label","Siguiente");
+ previous.innerHTML='<span class="fit-page-arrow" aria-hidden="true">‹</span><span class="fit-page-word">Anterior</span>';
+ next.innerHTML='<span class="fit-page-word">Siguiente</span><span class="fit-page-arrow" aria-hidden="true">›</span>';
  label.setAttribute("aria-live","polite");
  bar.append(previous,label,next);stage.after(bar);
  const tail=document.createElement("div");tail.className="fit-page-tail";tail.setAttribute("aria-hidden","true");stage.append(tail);
@@ -48,7 +51,7 @@ function fitPanels(){
    dock.append(install);document.querySelector("header.top").append(dock);
  }
  document.body.classList.add("tago-fit");
- initMobileFullscreen();
+
  let page=0, pending=0, pages=1, stops=[0], chartMode=false, observedView=null;
  const observer=new ResizeObserver(()=>schedule());
  observer.observe(stage);
@@ -94,6 +97,7 @@ function fitPanels(){
      stage.scrollTop=0;
    } else {
      const full=stage.clientHeight+(bar.hidden?0:bar.offsetHeight+4);
+     fitReadings(view,full);
      const depth=view.offsetHeight+2;
      const needs=depth>full+1;
      bar.hidden=!needs;
@@ -115,6 +119,24 @@ function fitPanels(){
      if(Math.abs(stage.scrollTop-start)>1)stage.scrollTop=start;
    }
    barState();
+ }
+ function fitReadings(view,full){
+   if(view.getAttribute("aria-label")!=="Ambientes")return;
+   const compact=matchMedia("(pointer:coarse), (max-width:720px)").matches;
+   const top=view.getBoundingClientRect().top;
+   for(const metrics of view.querySelectorAll(".metrics")){
+     const r=metrics.getBoundingClientRect();
+     if(!compact||!r.height){
+       metrics.style.removeProperty("--fit-reading-area");metrics.style.removeProperty("--fit-dial-scale");
+       continue;
+     }
+     const free=Math.max(0,Math.floor(full-(r.top-top)-17));
+     if(free<92){metrics.style.removeProperty("--fit-reading-area");metrics.style.removeProperty("--fit-dial-scale");continue;}
+     metrics.style.setProperty("--fit-reading-area",free+"px");
+     const wide=innerWidth>innerHeight;
+     const dial=wide?Math.min(158,free-28):Math.min(165,Math.max(75,free*.48-38));
+     metrics.style.setProperty("--fit-dial-scale",dial+"px");
+   }
  }
  function clearMasked(view){
    view.style.clipPath="";
@@ -138,29 +160,6 @@ function fitPanels(){
  });
  addEventListener("resize",()=>schedule(true),{passive:true});
  refresh();
-}
-function initMobileFullscreen(){
- const area=document.querySelector(".top-actions");
- if(!area||!document.fullscreenEnabled||!document.documentElement.requestFullscreen)return;
- const button=document.createElement("button");button.type="button";button.className="fit-fullscreen";
- const enter='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>';
- const leave='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5"/></svg>';
- function paint(){
-   const active=Boolean(document.fullscreenElement), message=active?"Salir de pantalla completa":"Pantalla completa";
-   button.setAttribute("aria-label",message);button.title=message;button.setAttribute("aria-pressed",String(active));
-   button.innerHTML=active?leave:enter;
- }
- paint();area.insertBefore(button,area.querySelector(".top-profile"));
- document.addEventListener("fullscreenchange",paint);
- button.addEventListener("click",async()=>{
-   try{
-      if(document.fullscreenElement)await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen({navigationUI:"hide"});
-   }catch{
-      const feedback=document.getElementById("feedback");
-      if(feedback)feedback.textContent="El navegador no dejó activar la pantalla completa.";
-   }
- });
 }
 if(typeof window!=="undefined"){
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fitPanels,{once:true});

@@ -48,9 +48,9 @@ try {
   await navigate("");
   await until("document.querySelector('#lc-intro').open");
   assert.equal(await ev("document.title"),"Tago Sistem");
-  assert.equal(await ev("document.activeElement.id"),"lc-skip");
+  assert.equal(await ev("document.activeElement.id"),"lc-enter");
   assert.equal(await ev("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
-  await ev("document.querySelector('#lc-skip').click()");
+  await ev("document.querySelector('#lc-enter').click()");
   assert.equal(await ev("document.querySelector('#lc-intro').open"),false);
   await until("document.querySelectorAll('.environment').length===3");
   await ev("document.querySelector('#run').click()");
@@ -58,7 +58,7 @@ try {
   await navigate("");
   assert.equal(await ev("document.querySelector('#lc-intro').open"),false,"once per tab session");
   await until("document.querySelector('#run').textContent.includes('Reanudar')");
-  await ev("sessionStorage.removeItem('lemar:control:intro:v1')");
+  await ev("sessionStorage.removeItem('lemar:control:intro:v4')");
   await cmd("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
   await navigate("");
   assert.equal(await ev("document.querySelector('#lc-intro').open"),false,"reduced motion skips intro");
@@ -69,8 +69,10 @@ try {
   await navigate("?panel=curvas");
   await until("document.body.dataset.panel==='curvas'");
   assert.equal(await ev("document.querySelector('#lc-intro').open"),false,"detached panels skip intro");
-  await navigate("");
+  await cmd("Page.addScriptToEvaluateOnNewDocument",{source:"Object.defineProperty(navigator,'standalone',{value:true})"});
+  await navigate("?intro=1");
   await until("document.querySelector('#lc-intro').open");
+  assert.equal(await ev("document.querySelector('#lc-enter').hidden"),true);
   await until("!document.querySelector('#lc-intro').open");
   console.log("PASS: old route, mobile widths, new brand, skip, timeout, reduced motion, Dashboard pause persistence, install and detached entry.");
 } finally {ws?.close();app.kill("SIGTERM");server.close();}

@@ -1,0 +1,102 @@
+#lc-enter{min-height:44px;padding:.5rem .95rem;margin-top:.5rem;color:#e0f4f6;border:1px solid #71a8ad;border-radius:6px;background:#17343c}
+#lc-intro [hidden]{display:none!important}
+.tago-fit .fit-fullscreen{display:none!important}
+/* Treat a touch phone in landscape as mobile even if its width exceeds desktop breakpoints. */
+@media (pointer:coarse), (max-width:720px){
+ .tago-fit>.workspace{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ .tago-fit>.top{grid-template-columns:minmax(0,1fr) auto;gap:.16rem .35rem;padding:max(.26rem,env(safe-area-inset-top)) max(.45rem,env(safe-area-inset-right)) .22rem max(.45rem,env(safe-area-inset-left))}
+ .tago-fit .brand{gap:.32rem;min-width:0}
+ .tago-fit .brand img{width:28px;height:28px}
+ .tago-fit .brand strong{font-size:.9rem;letter-spacing:0}
+ .tago-fit .brand small,.tago-fit .top-profile-name,.tago-fit .tago-status{display:none}
+ .tago-fit .top-actions{grid-column:2;grid-row:1;gap:.27rem}
+ .tago-fit .top-profile{min-width:32px;min-height:32px;padding:.11rem .2rem}
+ .tago-fit .tago-decals{grid-row:2;grid-column:1;justify-self:start;gap:.65rem;padding-left:.2rem}
+ .tago-fit .tago-decal{padding:0 .15rem}
+ .tago-fit .tago-decal img{width:auto;height:17px}
+ .tago-fit .tago-decal-fca img{width:33px}
+ .tago-fit .tago-install-dock{grid-column:2;grid-row:2;justify-self:end}
+ .tago-fit .tago-install-dock button{min-height:29px;font-size:.72rem;padding:.16rem .52rem}
+ .tago-fit .sidebar{grid-row:2;position:static;margin:0;padding:.21rem max(.35rem,env(safe-area-inset-right)) max(.26rem,env(safe-area-inset-bottom)) max(.35rem,env(safe-area-inset-left));border-radius:0;overflow:hidden}
+ .tago-fit .sidebar-caption,.tago-fit .sidebar-profile{display:none!important}
+ .tago-fit .rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.26rem}
+ .tago-fit .rail a{display:grid!important;place-items:center;min-height:47px;max-height:none;padding:.1rem;border-color:#34464c;background:linear-gradient(162deg,#273338,#192125);box-shadow:inset 0 1px #b3ced124;border-radius:7px}
+ .tago-fit .rail a[aria-current]{border-color:var(--accent);background:#162a2f}
+ .tago-fit .rail a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .tago-fit .rail a svg{display:block;width:30px;height:30px;border:0;background:none;box-shadow:none;padding:1px}
+ .tago-fit main{grid-row:1;padding:.25rem .37rem .24rem}
+ .tago-fit .toolbar{padding:.17rem .22rem;gap:.28rem}
+ .tago-fit .toolbar :is(button,select){min-height:31px;font-size:.75rem;padding:.17rem .32rem}
+ .tago-fit .toolbar .toolbar-state{display:none}
+ .tago-fit .tago-stage{margin-top:.3rem}
+ .tago-fit .tago-tabs button{font-size:.79rem;min-height:35px}
+ .tago-fit .environment-description{display:none}
+ .tago-fit .environment .metric strong{font-size:clamp(1.24rem,5.7vw,1.64rem)}
+ .tago-fit .environment .lc-meter svg{max-height:clamp(80px,15dvh,126px)}
+ .tago-fit .environment .metric{padding:.3rem}
+ .tago-fit .fit-navigation{margin-top:.15rem;min-height:33px}
+ .tago-fit .fit-navigation button{min-height:33px}
+ .tago-fit .alert-notice{bottom:calc(109px + env(safe-area-inset-bottom))}
+}
+@media (orientation:landscape) and (pointer:coarse){
+ .tago-fit>.top{grid-template-columns:minmax(0,1fr) auto auto auto;gap:.33rem;padding:max(.15rem,env(safe-area-inset-top)) max(.46rem,env(safe-area-inset-right)) .13rem max(.46rem,env(safe-area-inset-left))}
+ .tago-fit .tago-decals{grid-row:1;grid-column:2;justify-self:center}
+ .tago-fit .top-actions{grid-row:1;grid-column:3}
+ .tago-fit .tago-install-dock{grid-row:1;grid-column:4}
+ .tago-fit #feedback:not(:empty){font-size:.61rem}
+ .tago-fit .rail{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .tago-fit .rail a{min-height:41px}
+ .tago-fit .rail a svg{width:27px;height:27px}
+ .tago-fit .alert-notice{bottom:calc(51px + env(safe-area-inset-bottom))}
+ .tago-fit #ambientes>h2,.tago-fit #ambientes>.eyebrow{display:none}
+ .tago-fit #environment-grid{margin:0}
+ .tago-fit .tago-tabs{margin:.14rem 0 .27rem}
+ .tago-fit .tago-tabs button{min-height:30px;font-size:.79rem;padding:.16rem .48rem}
+ .tago-fit .environment{padding:.36rem}
+ .tago-fit .environment-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.32rem}
+ .tago-fit .environment-head .environment-gauge{display:none}
+ .tago-fit .environment-head h3{margin:0;font-size:.94rem}
+ .tago-fit .environment-clock{margin:0}
+ .tago-fit .environment[data-env] .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:.32rem;margin:.2rem 0}
+ .tago-fit .environment[data-env="camara"] .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .tago-fit .environment[data-env="oficina"] .metrics{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .tago-fit .environment .lc-meter svg{max-height:clamp(62px,24dvh,155px)}
+ .tago-fit .environment .metric strong{font-size:clamp(1.03rem,3.8dvh,1.66rem)}
+ .tago-fit .environment .metric span{font-size:.7rem}
+ .tago-fit #curvas{padding:.26rem .4rem}
+ .tago-fit #curvas .section-top .eyebrow,.tago-fit #chart-note{display:none}
+ .tago-fit #curvas .section-top h2{font-size:1.02rem}
+ .tago-fit #chart> .tago-tabs{margin:.12rem 0 .24rem}
+ .tago-fit #chart .curve-card{padding:.3rem .35rem}
+}
+.tago-fit main>.tago-status{grid-row:1}
+.tago-fit main>.toolbar{grid-row:2}
+.tago-fit main>#feedback{grid-row:3}
+.tago-fit main>.tago-stage{grid-row:4}
+.tago-fit main>.fit-navigation{grid-row:5}
+@media (orientation:landscape) and (pointer:coarse){
+ .tago-fit .environment .metrics .lc-meter{grid-template-columns:minmax(0,1fr) minmax(0,.8fr);grid-template-rows:auto minmax(0,1fr);align-items:center;gap:.11rem .22rem;padding:.24rem .27rem}
+ .tago-fit .environment .metrics .lc-meter>span{grid-column:1/-1;min-height:0;padding:0 .25rem;line-height:1.12}
+ .tago-fit .environment .metrics .lc-meter>svg{grid-column:1;grid-row:2;width:100%;max-height:clamp(47px,calc(100dvh - 304px),136px)}
+ .tago-fit .environment .metrics .lc-meter>strong{grid-column:2;grid-row:2;align-self:center;white-space:nowrap}
+ .tago-fit .environment .metrics .lc-meter::before,.tago-fit .environment .metrics .lc-meter::after{display:none}
+ .tago-fit .environment .metrics .lc-readout{align-content:center}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-height:365px){
+ .tago-fit .toolbar :is(button,select){min-height:26px;padding:.13rem .27rem}
+ .tago-fit .rail a{min-height:34px}
+ .tago-fit .rail a svg{width:24px;height:24px}
+ .tago-fit .tago-tabs button{min-height:26px}
+ .tago-fit .environment-head h3{font-size:.82rem}
+}
+@media (pointer:coarse), (max-width:720px){
+ .tago-fit .fit-navigation .fit-page-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .tago-fit .fit-navigation button{min-width:44px;padding:.07rem .6rem;min-height:31px}
+ .tago-fit .fit-navigation .fit-page-arrow{font-size:1.32rem;line-height:1}
+ .tago-fit .environment .metrics[style*="--fit-reading-area"]{min-height:var(--fit-reading-area)}
+ .tago-fit .environment .metrics .lc-meter svg{max-height:var(--fit-dial-scale,clamp(80px,15dvh,126px))}
+}
+@media (orientation:landscape) and (pointer:coarse){
+ .tago-fit .environment .metrics .lc-meter svg{max-height:var(--fit-dial-scale,clamp(47px,calc(100dvh - 304px),136px))}
+ .tago-fit .environment .metrics .lc-readout strong{font-size:clamp(1.25rem,4.8dvh,2rem)}
+}

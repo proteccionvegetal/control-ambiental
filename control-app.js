@@ -918,11 +918,13 @@ $("device-test").addEventListener("click",()=>{
 let installPrompt=null;
 let installedInThisWindow=false;
 const installedMode=matchMedia("(display-mode: standalone)");
+const installedFullscreen=matchMedia("(display-mode: fullscreen)");
+const isInstalledMode=()=>installedMode.matches||(installedFullscreen.matches&&!document.fullscreenElement)||navigator.standalone||installedInThisWindow;
 function paintInstall(){
-  $("install").textContent=installedMode.matches||navigator.standalone||installedInThisWindow?"Instalada":"Instalar";
+  $("install").textContent=isInstalledMode()?"Instalada":"Instalar";
 }
 function showInstallHelp(){
-  const installed=installedMode.matches||navigator.standalone||installedInThisWindow;
+  const installed=isInstalledMode();
   $("install-title").textContent=installed?"Tago Sistem ya está instalado":"Instalar Tago Sistem";
   $("install-note").textContent=installed
     ?"Ya podés abrirla desde el menú Inicio o desde la pantalla de inicio del teléfono."
@@ -937,9 +939,11 @@ addEventListener("beforeinstallprompt", e=>{
 });
 addEventListener("appinstalled",()=>{installedInThisWindow=true;installPrompt=null;paintInstall();});
 installedMode.addEventListener?.("change",paintInstall);
+installedFullscreen.addEventListener?.("change",paintInstall);
+document.addEventListener("fullscreenchange",paintInstall);
 $("install-close").addEventListener("click",()=>$("install-help").close());
 $("install").addEventListener("click",async()=>{
-  if(installedMode.matches||navigator.standalone||installedInThisWindow||!installPrompt){showInstallHelp();return;}
+  if(isInstalledMode()||!installPrompt){showInstallHelp();return;}
   const prompt=installPrompt;installPrompt=null;
   try{await prompt.prompt();if(prompt.userChoice)await prompt.userChoice;}catch{showInstallHelp();}
 });

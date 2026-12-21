@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Tago Sistem",
+  "short_name": "Tago Sistem",
+  "description": "Aplicación web de los tres simuladores y su bandeja central de alertas.",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#12171a",
+  "theme_color": "#12171a",
+  "icons": [
+    {
+      "src": "./assets/lc-console-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/lc-console-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
