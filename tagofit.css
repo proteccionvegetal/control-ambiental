@@ -1,0 +1,63 @@
+/* Fixed instrument shelf with paged content; no gesture scrolling. */
+.tago-fit main{grid-template-rows:auto auto auto minmax(0,1fr) auto}
+.tago-fit .tago-stage{overflow:hidden;touch-action:pinch-zoom;overscroll-behavior:none;scrollbar-width:none;padding-bottom:0}
+.tago-fit .tago-stage::-webkit-scrollbar{display:none}
+.fit-navigation{display:flex;justify-content:center;gap:.55rem;align-items:center;margin:4px 0 0;min-height:34px}
+.fit-navigation button{min-height:34px;padding:.23rem .65rem;font-weight:650;font-size:.75rem}
+.fit-navigation output{font-size:.72rem;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted)}
+.tago-fit #curvas{padding:.55rem .7rem}
+.tago-fit #curvas .section-top h2{margin:.1rem 0}
+.tago-fit #chart-note{margin:.18rem 0;font-size:.75rem}
+.tago-fit #chart .tago-tabs{margin:.23rem 0 .38rem}
+.tago-fit #chart .curve-group h3{margin:.15rem 0 .35rem}
+.tago-fit #chart .fit-curve-grid{display:grid;grid-template-columns:repeat(var(--fit-cols,1),minmax(0,1fr));gap:6px}
+.tago-fit #chart .curve-card{height:var(--fit-height);box-sizing:border-box;display:flex;flex-direction:column;padding:.34rem .42rem}
+.tago-fit #chart .curve-card::before{font-size:.59rem;line-height:1.1}
+.tago-fit #chart .curve-heading{display:flex;justify-content:space-between;gap:.2rem}
+.tago-fit #chart .curve-heading h4{font-size:clamp(.75rem,.9vw,.95rem);line-height:1.15}
+.tago-fit #chart .curve-heading strong{font-size:clamp(.87rem,1.08vw,1.2rem);line-height:1.15;white-space:nowrap}
+.tago-fit #chart .chart{flex:1 1 0;min-height:0;margin-top:.28rem}
+.tago-fit #chart .chart svg{height:100%;width:100%}
+.tago-fit #chart .chart text,.tago-fit .lc-h-plot svg text{font-weight:600;font-size:13px;fill:#d2e1e5}
+.tago-fit #chart .chart .dot{r:5.6px;stroke:#172b31;stroke-width:1.1px}
+.tago-fit #chart .chart .curve-guide + .dot{r:6.6px}
+.tago-fit #chart .chart .trace{stroke-width:2.9}
+.tago-fit .environment .lc-meter svg{width:100%;max-height:145px}
+.tago-fit .environment .metric strong{font-size:1.62rem}
+.tago-decal{border:0;border-radius:0;background:none;box-shadow:none;padding:0 .26rem;height:auto}
+.tago-decal img{filter:brightness(0) invert(1);max-height:34px;width:auto}
+.tago-decal-fca img{width:49px}
+.tago-decals{gap:clamp(.55rem,1.4vw,1.35rem)}
+@media(max-width:720px){
+ .tago-fit>.top{grid-template-columns:minmax(0,1fr) auto;column-gap:.55rem;row-gap:.24rem;padding:.36rem .62rem .31rem}
+ .tago-fit .brand strong{font-size:.9rem}
+ .tago-fit .top-actions{grid-column:2;grid-row:1;gap:.35rem}
+ .tago-fit .tago-decals{grid-column:1/-1;grid-row:2;gap:1.25rem}
+ .tago-fit .tago-decal img{width:auto;height:22px}
+ .tago-fit .tago-decal-fca img{width:37px}
+ .tago-fit .tago-status{font-size:.56rem;letter-spacing:.07em}
+ .tago-fit .toolbar{gap:.29rem}
+ .tago-fit .toolbar :is(button,select){min-height:34px}
+ .tago-fit #curvas{padding:.45rem .48rem}
+ .tago-fit #chart-note{font-size:.69rem}
+ .tago-fit #chart .curve-heading h4{font-size:.88rem}
+ .tago-fit #chart .curve-heading strong{font-size:1rem}
+ .tago-fit .environment .lc-meter svg{max-height:clamp(66px,12vh,116px)}
+ .tago-fit .rail a{min-height:35px}
+ .fit-navigation{gap:.39rem}
+}
+@media(max-height:580px) and (min-width:721px){
+ .tago-fit .rail a,.tago-fit .sidebar-profile{min-height:32px;padding:.28rem .38rem}
+ .tago-fit .rail a svg,.tago-fit .sidebar-profile svg{height:21px;width:21px;padding:3px}
+ .tago-fit .sidebar-caption{margin-bottom:.23rem}
+}
+.tago-fit .lc-h-plot circle{r:5px;stroke:#111a20;stroke-width:1.3px}
+@media(max-width:720px){.tago-fit .lc-h-plot svg text{font-size:22px}.tago-fit .lc-h-plot circle{r:7px}}
+
+.fit-fullscreen{display:none}
+.fit-fullscreen svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.tago-fit #lc-calendar{display:block;margin-top:.24rem;color:var(--accent);font-size:clamp(.76rem,1.45vw,.98rem);font-weight:650}
+@media (pointer:coarse), (max-width:720px){
+ .fit-fullscreen{display:grid;place-items:center;min-width:37px;min-height:38px;padding:.24rem}
+ .tago-fit>.top{padding-top:max(.36rem,env(safe-area-inset-top))}
+}

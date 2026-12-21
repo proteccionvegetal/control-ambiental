@@ -1,6 +1,6 @@
 import { initCompactConsole } from "./tago-console.js?v=1";
 import {consoleScale,makeReadingDial,simulationClock} from './console-face.js?v=1';
-import { initHistory } from './historial-ui.js?v=2';
+import { initHistory } from './historial-ui.js?v=3';
 import { DIAL_START, DIAL_SWEEP, dialValue } from "./setpoint-dial.js?v=1";
 import { PROFILES, createState, step, setSetpoint, setMode, toggleEvent } from "./engine.js?v=door1";
 import { initCircuit } from "./circuit-ui.js?v=3";
@@ -571,6 +571,7 @@ function requestChart() {
   chartNeedsFrame = true;
   requestAnimationFrame(() => { chartNeedsFrame = false; renderChart(); });
 }
+const calendarFormat=new Intl.DateTimeFormat("es-AR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
 function renderValues() {
   circuitView?.update();
   topologyView?.update();
@@ -578,6 +579,14 @@ function renderValues() {
   $("lc-clock-hour").textContent=pageClock.hour; $("lc-clock-minute").textContent=pageClock.minute;
   $("lc-clock-day").textContent="DÍA "+pageClock.day; $("lc-clock-face").setAttribute("aria-label",labels[ids[0]]+": día "+pageClock.day+", "+pageClock.hour+":"+pageClock.minute+" simuladas");
   $("lc-clock-zone").textContent=labels[ids[0]];
+  const calendar=$("lc-calendar");
+  const date=historyView?.dateAt(ids[0],sessions[ids[0]].state.time);
+  if(calendar&&date){
+    calendar.dateTime=date;
+    const dayPrefix=isViewer()?"Fecha del dispositivo: ":"Fecha simulada: ";
+    const value=dayPrefix+calendarFormat.format(new Date(date+"T00:00:00Z"));
+    if(calendar.textContent!==value) calendar.textContent=value;
+  }
   for (const id of ids) {
     const state=sessions[id].state, p=PROFILES[id], view=panels.get(id);
     view.clock.textContent=clock(state.time);

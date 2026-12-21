@@ -152,5 +152,10 @@ export function initHistory({root,ids,profiles,isViewer}) {
   addEventListener('hashchange',()=>{if(location.hash==='#historial')render();});
   document.addEventListener('tago-section-change',()=>{if(location.hash==='#historial')render();});
   render();
-  return {capture,reset,render};
+  function dateAt(id,minute){
+    const day=Math.floor((minute+480)/1440);
+    const origin=load(id).origin;
+    return dayLabel(isViewer()?argentinaToday():(origin ?? argentinaToday()-day)+day);
+  }
+  return {capture,reset,render,dateAt};
 }
