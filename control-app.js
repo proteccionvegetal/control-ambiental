@@ -1,6 +1,6 @@
-import { initCompactConsole } from "./tago-console.js?v=1";
+import { initCompactConsole } from "./tago-console.js?v=2";
 import {consoleScale,makeReadingDial,simulationClock,clockFraction} from './console-face.js?v=2';
-import { initHistory } from './historial-ui.js?v=3';
+import { initHistory } from './historial-ui.js?v=4';
 import { DIAL_START, DIAL_SWEEP, dialValue } from "./setpoint-dial.js?v=1";
 import { PROFILES, createState, step, setSetpoint, setMode, toggleEvent } from "./engine.js?v=door1";
 import { initCircuit } from "./circuit-ui.js?v=3";
@@ -278,6 +278,9 @@ function renderAlerts() {
   const items = (isViewer()?remoteInbox.map(item=>({...item,seen:remoteSeen.has(item.id)})):journal()).filter(x => ids.includes(x.profile));
   const zone = $("alert-zone").value, mark = $("alert-status").value;
   $("summary-alerts").textContent = $("quick-unread").textContent = $("unread").textContent = items.filter(x => !x.seen).length;
+  const unread=items.filter(x=>!x.seen).length;
+  $("home-alerts")?.toggleAttribute("data-home-fault",unread>0);
+  $("home-alerts")?.setAttribute("aria-label","Alarmas: "+unread+" avisos pendientes");
   displayedAlerts = items.filter(a => (!hub || !zone || zone === a.profile) && (mark === "all" || (mark === "seen") === Boolean(a.seen))).reverse();
   $("ack-all").disabled = !displayedAlerts.some(a => !a.seen);
   const list = $("alerts");
@@ -571,6 +574,75 @@ function requestChart() {
   chartNeedsFrame = true;
   requestAnimationFrame(() => { chartNeedsFrame = false; renderChart(); });
 }
+const homeNow = new Map();
+let lastHomeRange = "";
+function initHomeReadings() {
+  const select=$("home-zone"), period=$("home-period");
+  for(const id of ids){
+    select.add(new Option(labels[id],id));
+    const row=el("tr"), name=el("th",labels[id]);name.scope="row";
+    const t=el("td"),h=el("td"),a=el("td");
+    row.append(name,t,h,a);$("home-now-body").append(row);homeNow.set(id,{t,h,a});
+  }
+  select.addEventListener("change",renderHomePeriod);
+  const wifi=$("lc-topology-wifi");
+  if(wifi)new MutationObserver(renderHomeUtilities).observe(wifi,{attributes:true,attributeFilter:["aria-checked"]});
+  period.addEventListener("change",renderHomePeriod);
+  document.addEventListener("tago-section-change",renderHomePeriod);
+  document.addEventListener("click",e=>{if(e.target.closest('[role="tab"]'))renderHomePeriod();});
+}
+function renderHomeReadings(){
+  for(const [id,view] of homeNow){
+    const state=sessions[id].state;
+    const vals=[fmt(state.values.temperatura,1)+" °C",fmt(state.values.humedad,1)+" %",Object.values(state.actuators).filter(Boolean).length+"/"+PROFILES[id].actuators.length];
+    [view.t,view.h,view.a].forEach((node,i)=>{if(node.textContent!==vals[i])node.textContent=vals[i];});
+  }
+  renderHomeUtilities();
+  if(!$("tago-home-period").hidden)renderHomePeriod();
+}
+function renderHomeUtilities(){
+  if(!$("home-run-state"))return;
+  const run=$("home-run-state");
+  const status=running?"Simulación activa":"Simulación en pausa";
+  if(run.textContent!==status)run.textContent=status;
+  run.toggleAttribute("data-paused",!running);
+  const cuts=ids.filter(id=>sessions[id].state.activeEvents.includes("corte"));
+  const wifiOff=$("lc-topology-wifi")?.getAttribute("aria-checked")==="false";
+  const power=$("home-power"), circuit=$("home-circuit");
+  const powerText=cuts.length?(cuts.length===ids.length?"Cortada":"Corte en "+cuts.length+" ambiente"+(cuts.length===1?"":"s")):"Disponible";
+  if(power.lastElementChild.textContent!==powerText)power.lastElementChild.textContent=powerText;
+  power.toggleAttribute("data-home-fault",cuts.length>0);
+  const pumping=ids.some(id=>sessions[id].state.actuators.riego===true);
+  const waterStatus="Sin medición"+(pumping?" · riego activo":"");
+  const water=$("home-water").lastElementChild;
+  if(water.textContent!==waterStatus)water.textContent=waterStatus;
+  const fault=Boolean(cuts.length||wifiOff);
+  circuit.toggleAttribute("data-home-fault",fault);
+  const state=$("home-circuit-state"), stateText=fault?"Falla":"OK";
+  if(state.textContent!==stateText)state.textContent=stateText;
+  const detail=["Circuito",...(cuts.length?["corte en "+cuts.map(id=>labels[id]).join(", ")]:[]),...(wifiOff?["Wi-Fi virtual desconectado"]:[])].join(" · ");
+  if(circuit.getAttribute("aria-label")!==detail)circuit.setAttribute("aria-label",detail);
+}
+function renderHomePeriod(){
+  const id=$("home-zone")?.value;
+  if(!ids.includes(id)||!historyView)return;
+  const answer=historyView.readPeriod(id,sessions[id].state.time,$("home-period").value);
+  const summaryKey=JSON.stringify([id,answer]);
+  if(summaryKey===lastHomeRange)return;lastHomeRange=summaryKey;
+  const table=$("home-period-table"), rows=$("home-period-body"), status=$("home-period-status");
+  table.hidden=!answer?.covered;rows.replaceChildren();
+  if(!answer){status.textContent="El historial completo está en el equipo que genera la simulación.";return;}
+  const display=iso=>iso.split("-").reverse().join("/");
+  const interval=answer.from===answer.to?display(answer.from):display(answer.from)+" a "+display(answer.to);
+  status.textContent=interval+" · "+answer.covered+"/"+answer.expected+" días con datos"+(answer.covered?".":" · Todavía no hay lecturas.");
+  if(!answer.covered)return;
+  for(const metric of PROFILES[id].metrics){
+    const data=answer.result[metric.id];
+    const format=x=>data?fmt(data[x],metric.decimals||0)+(metric.unit?" "+metric.unit:""):"—";
+    const r=el("tr"), title=el("th",metric.label);title.scope="row";
+    r.append(title,el("td",format("min")),el("td",format("max")));rows.append(r);
+  }
+}
 const calendarFormat=new Intl.DateTimeFormat("es-AR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
 let shownMinute=null,shownSeconds=0,viewMinuteStart=0;
 function paintSimulationClock(){
@@ -592,6 +664,7 @@ function renderValues() {
   circuitView?.update();
   topologyView?.update();
   paintSimulationClock();
+  renderHomeReadings();
   $("lc-clock-zone").textContent=labels[ids[0]];
   const calendar=$("lc-calendar");
   const date=historyView?.dateAt(ids[0],sessions[ids[0]].state.time);
@@ -846,14 +919,16 @@ let installPrompt=null;
 let installedInThisWindow=false;
 const installedMode=matchMedia("(display-mode: standalone)");
 function paintInstall(){
-  $("install").textContent=installedMode.matches||navigator.standalone||installedInThisWindow?"App instalada":"Instalar app";
+  $("install").textContent=installedMode.matches||navigator.standalone||installedInThisWindow?"Instalada":"Instalar";
 }
 function showInstallHelp(){
   const installed=installedMode.matches||navigator.standalone||installedInThisWindow;
   $("install-title").textContent=installed?"Tago Sistem ya está instalado":"Instalar Tago Sistem";
   $("install-note").textContent=installed
     ?"Ya podés abrirla desde el menú Inicio o desde la pantalla de inicio del teléfono."
-    :"Si el navegador no abre la instalación automáticamente, usá su menú:";
+    :(/Android/i.test(navigator.userAgent)
+        ?"En Android, abrí esta página en Chrome y tocá ⋮ → Agregar a la pantalla principal → Instalar. Si estás dentro de otra app, primero elegí «Abrir en Chrome»."
+        :"Si el navegador no abre la instalación automáticamente, usá su menú:");
   $("install-manual").hidden=!!installed;
   if(!$("install-help").open)$("install-help").showModal();
 }
@@ -876,7 +951,7 @@ circuitView=initCircuit({root:$("circuito"),ids,profiles:PROFILES,labels,clock,g
   getSource:()=>isViewer()?($("remote-status").textContent||"Esperando la PC"):remoteSync?.owner?($("remote-status").textContent||"Simulación de esta PC"):"Simulación en este navegador"});
 topologyView=initTopology({root:$("circuito"),ids,profiles:PROFILES,labels,clock,getState:id=>sessions[id].state,getRunning:()=>running});
 historyView=initHistory({root:$("historial"),ids,profiles:PROFILES,isViewer});
-initEnvironments(); initCharts(); initCameras(); initWindows(); initProfile(); initOverview(); initVisualEffects(); renderValues(); renderAlerts();
+initHomeReadings(); initEnvironments(); initCharts(); initCameras(); initWindows(); initProfile(); initOverview(); initVisualEffects(); renderValues(); renderAlerts();
 $("sync-scope").textContent=sharedLocally ? "Sincronizado en este perfil del navegador" : "Solo esta ventana";
 let tickQueued=false;
 setInterval(()=>{

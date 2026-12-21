@@ -1,3 +1,4 @@
+import { periodDates, periodMetrics } from "./tago-periods.js?v=1";
 import {argentinaToday,dayLabel,dayIndex,emptyArchive,record,resetClock,summarize} from './historial-model.js?v=1';
 const NS='http://www.w3.org/2000/svg';
 const number=new Intl.NumberFormat('es-AR',{maximumFractionDigits:2});
@@ -157,5 +158,10 @@ export function initHistory({root,ids,profiles,isViewer}) {
     const origin=load(id).origin;
     return dayLabel(isViewer()?argentinaToday():(origin ?? argentinaToday()-day)+day);
   }
-  return {capture,reset,render,dateAt};
+  function readPeriod(id,minute,period){
+    if(isViewer())return null;
+    const [from,to]=periodDates(dateAt(id,minute),period);
+    return {from,to,...periodMetrics(load(id).days,from,to,profiles[id].metrics)};
+  }
+  return {capture,reset,render,dateAt,readPeriod};
 }

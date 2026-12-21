@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="./historial.css?v=1">
 <link rel="stylesheet" href="./console-face.css?v=1">
 <link rel="stylesheet" href="./tago-console.css?v=1">
-<link rel="stylesheet" href="./tagofit.css?v=2">
+<link rel="stylesheet" href="./tagofit.css?v=3">
 </head>
 <body>
 <dialog id="lc-intro" class="lcb-intro" aria-labelledby="lc-intro-title">
@@ -60,7 +60,7 @@
 </section>
 <section class="intro lcb-dashboard-intro" id="resumen" aria-labelledby="zone-name"><div><span class="eyebrow">PANEL DE OPERACIÓN</span><h1 id="zone-name"><span class="lcb-dash-wordmark">Tago Sistem</span></h1><p id="zone-description">Invernadero, cámara controlada y oficina en el mismo tablero.</p><nav class="console-nav" aria-label="Ir a una sección"><span class="status" id="run-status"></span><a class="console-link" href="#ambientes">Ambientes</a><a class="console-link" href="#curvas">Curvas</a><a class="console-link" href="#historial">Historial</a><a class="console-link" href="#camaras">Cámaras</a><a class="console-link" href="#bandeja">Alertas</a><button id="lc-replay" type="button" hidden>Ver intro</button></nav></div><div class="hero-visual lcb-hero" aria-hidden="true"><div class="lcb-hero-platform"><img class="lcb-hero-symbol" src="./assets/lc-console-circuit.webp" alt="" width="360" height="360"></div><span>RED AMBIENTAL <b>·</b> DEMO</span></div></section>
 <section class="panel lc-clock-module" aria-labelledby="lc-clock-title">
-  <div><span class="eyebrow">RELOJ DE LA SIMULACIÓN</span><h2 id="lc-clock-title">Tiempo del modelo</h2><small id="lc-clock-zone"></small><time id="lc-calendar"></time></div>
+  <div><span class="eyebrow">RELOJ DE LA SIMULACIÓN</span><h2 id="lc-clock-title">Tiempo del modelo</h2><small id="lc-clock-zone"></small><time id="lc-calendar"></time><span id="home-run-state" class="home-run-state">Simulación activa</span></div>
   <div id="lc-clock-face" class="lc-clock-display" role="img" aria-label="Reloj de la simulación">
     <span id="lc-clock-hour" class="lc-clock-digit" aria-hidden="true">08</span><span id="lc-clock-minute" class="lc-clock-digit" aria-hidden="true">00</span><span id="lc-clock-second" class="lc-clock-digit" aria-hidden="true">00</span><span id="lc-clock-day" class="lc-clock-date" aria-hidden="true">DÍA 1</span>
   </div>
@@ -68,12 +68,28 @@
 <section class="quick-grid" aria-label="Indicadores del tablero">
 <article class="panel quick-card quick-rings"><div><span class="eyebrow">ACTUADORES</span><h2 id="summary-actuators">0 / 13</h2><p>Equipos simulados encendidos</p></div><div id="overview-rings"></div></article>
 <a class="panel quick-card" href="#camaras"><span class="eyebrow">CÁMARAS</span><strong id="summary-cameras">3 / 3</strong><p>Vistas simuladas con señal</p></a>
-<a class="panel quick-card" href="#curvas"><span class="eyebrow">TELEMETRÍA</span><strong id="summary-metrics">12</strong><p>Variables en tiempo simulado</p></a>
-<a class="panel quick-card quick-alert" href="#bandeja"><span class="eyebrow">ALERTAS</span><strong id="summary-alerts">0</strong><p>Avisos sin revisar</p></a>
+<a class="panel quick-card" href="#circuito" id="home-circuit"><span class="eyebrow">CIRCUITO</span><strong id="home-circuit-state">OK</strong><span id="summary-metrics" hidden>12</span><p>Conexión y alimentación simuladas</p></a>
+<a class="panel quick-card quick-alert" href="#bandeja" id="home-alerts"><span class="eyebrow">ALARMAS</span><strong id="summary-alerts">0</strong><p>Avisos sin revisar</p></a>
 </section><div class="toolbar" aria-label="Controles generales"><button id="run" type="button">Pausar todo</button><button id="advance" type="button">+1 min para todos</button><label>Velocidad<select id="speed"><option value="1">×1</option><option value="5">×5</option><option value="20">×20</option></select></label><span id="time" class="toolbar-state" aria-live="polite"></span><small id="sync-scope" class="sync-scope"></small></div>
 <p id="feedback" class="muted feedback" role="status"></p>
 <div id="window-header" class="window-header" hidden><div><span class="eyebrow">VENTANA DE MONITOR</span><h1 id="window-title"></h1></div><a href="./" id="window-back">Volver al tablero</a><button type="button" id="window-close">Cerrar esta ventana</button></div>
 <details id="windows" class="windows"><summary>Monitores <span class="eyebrow">VENTANAS SEPARADAS</span></summary><p class="muted">Separá un panel y arrastrá su ventana a otra pantalla. Cerrala o elegí «Reintegrar» para devolver ese panel al tablero.</p><div class="window-buttons" id="window-buttons"></div><p id="window-status" class="muted" role="status"></p></details>
+<section id="tago-home-readings" class="panel home-readings" aria-labelledby="home-readings-title">
+ <h2 id="home-readings-title">Estado por ambiente</h2>
+ <div class="home-utilities">
+  <a href="#circuito" id="home-power"><b>Luz:</b> <span>Disponible</span></a>
+  <div id="home-water"><b>Agua:</b> <span>Sin medición</span></div>
+ </div>
+ <table class="home-table"><thead><tr><th scope="col">Ambiente</th><th scope="col">Temp.</th><th scope="col">Humedad</th><th scope="col">Equipos</th></tr></thead><tbody id="home-now-body"></tbody></table>
+</section>
+<section id="tago-home-period" class="panel home-period" aria-label="Mínimas y máximas">
+ <div class="home-period-controls">
+  <label>Ambiente <select id="home-zone"></select></label>
+  <label>Período <select id="home-period"><option value="day">Hoy</option><option value="week">Semana anterior</option><option value="month">Este mes</option><option value="year">Este año</option></select></label>
+ </div>
+ <p id="home-period-status" class="muted"></p>
+ <table class="home-table" id="home-period-table" hidden><thead><tr><th scope="col">Variable</th><th scope="col">Mínima</th><th scope="col">Máxima</th></tr></thead><tbody id="home-period-body"></tbody></table>
+</section>
 <section id="ambientes" aria-labelledby="env-title"><span class="eyebrow">OPERACIÓN</span><h2 id="env-title">Ambientes</h2><div id="environment-grid"></div></section>
 <section id="circuito" class="panel lc-circuit" aria-labelledby="lc-circuit-title">
   <header class="section-top lc-circuit-header"><div><span class="eyebrow">ESQUEMA FUNCIONAL · SIMULACIÓN</span><h2 id="lc-circuit-title">Circuito y componentes</h2></div></header>
@@ -188,7 +204,7 @@ App:
 <script src="./config.js?v=tago1"></script>
 <script src="./brand-intro.js?v=consola1" defer></script>
 <script src="./sync-origin.js?v=door1"></script>
-<script type="module" src="./control-app.js?v=tago4"></script>
-<script type="module" src="./tagofit.js?v=1"></script>
+<script type="module" src="./control-app.js?v=tago5"></script>
+<script type="module" src="./tagofit.js?v=2"></script>
 </body>
 </html>

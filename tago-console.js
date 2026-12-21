@@ -27,7 +27,7 @@ export function initCompactConsole() {
   document.querySelector(".notice").remove();
   document.querySelector(".layout").remove();
   const actions=make("div","tago-system-actions");
-  actions.append($("install"),document.querySelector('.top-actions a[href="./documentacion.html"]'));
+  actions.append($("install"),$("lc-replay"),document.querySelector('.top-actions a[href="./documentacion.html"]'));
   views.get("windows").append(actions);
   function tabs(parent, label, entries, onchange) {
     const list=make("div","tago-tabs"), body=make("div","tago-tabpanels"), prefix="tago-tab-"+(++prop);
@@ -56,6 +56,11 @@ export function initCompactConsole() {
     select(0);
     return {select,buttons};
   }
+  const home=views.get("resumen");
+  $("resumen").hidden=true;
+  const homeNow=make("div","home-now");
+  homeNow.append($("tago-home-readings"),document.querySelector(".quick-grid"));
+  tabs(home,"Resumen ambiental",[["Resumen",homeNow],["Mín. y máx.",$("tago-home-period")]],i=>home.classList.toggle("home-period-active",i===1));
   const env=$("environment-grid");
   const envEntries=[...env.children].map(card=>{
     const blocks=[["Lecturas",[card.querySelector(".metrics")]],

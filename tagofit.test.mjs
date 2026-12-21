@@ -11,3 +11,10 @@ test("reserva por lo menos un gráfico aun en horizontal muy bajo",()=>{
  assert.ok(chartSize(460,55).perPage>=1);
  assert.equal(pageCount(0,0),1);
 });
+
+import {fitStops} from "./tagofit.js";
+test("cambia de página antes de un control que quedaría partido",()=>{
+ assert.deepEqual(fitStops(230,100,[{top:80,bottom:118},{top:168,bottom:210}]),[0,80,168]);
+ assert.deepEqual(fitStops(85,100,[]),[0]);
+ assert.deepEqual(fitStops(205,100,[]),[0,95,190]);
+});

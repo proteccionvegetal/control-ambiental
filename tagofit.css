@@ -69,3 +69,98 @@
  .tago-fit .lc-clock-display{width:100%;gap:.32rem}
  .tago-fit .lc-clock-module .lc-clock-digit{font-size:clamp(1.28rem,6vw,1.85rem)}
 }
+/* Use the height actually available above the mobile browser bars. */
+html:has(.tago-fit),body.tago-fit{height:100dvh;max-height:100dvh;overflow:hidden}
+.tago-fit [data-fit-offpage]{visibility:hidden!important}
+.fit-page-tail{width:0;pointer-events:none}
+.tago-fit>.top{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto}
+.tago-fit .tago-install-dock{display:flex;align-items:center;min-width:0}
+.tago-fit .tago-install-dock button{margin:0;padding:.26rem .67rem;min-height:36px;font-weight:750}
+.tago-fit .lc-h-fields>label,.tago-fit .lc-h-fields :is(input,select){min-width:0;max-width:100%}
+.tago-fit .lc-topology-pre{max-height:none;overflow:visible}
+.tago-fit .lc-h-scroll{overflow:hidden}
+@media(max-width:720px){
+ .tago-fit>.top{grid-template-columns:minmax(0,1fr) auto;row-gap:.12rem}
+ .tago-fit .tago-decals{grid-column:1;justify-self:center}
+ .tago-fit .tago-install-dock{grid-column:2;grid-row:2;justify-self:end}
+ .tago-fit .tago-install-dock button{min-height:31px;font-size:.76rem;padding:.19rem .62rem}
+ .tago-fit .top-actions{grid-column:2;grid-row:1}
+ .tago-fit .toolbar :is(button,select){min-height:33px}
+ .tago-fit .environment{padding:.48rem}
+ .tago-fit .environment .metric{padding:.34rem;min-height:0}
+ .tago-fit .environment .metric strong{font-size:1.36rem}
+ .tago-fit .environment .lc-meter svg{max-height:clamp(62px,11vh,106px)}
+ .tago-fit .environment-controls .controls{gap:.34rem}
+ .tago-fit .setpoint-face{max-width:clamp(65px,11.5vh,94px)}
+ .tago-fit .lc-h-fields{gap:.43rem}
+ .tago-fit .lc-h-plot svg{max-height:max(110px,29dvh)}
+ .tago-fit .camera-view,.tago-fit .camera-view svg{max-height:23dvh}
+ .tago-fit .lc-topology-svg{max-height:29dvh}
+ .tago-fit #lc-topology{margin:.52rem 0;padding:.52rem}
+ .tago-fit .lc-circuit-tabs,.tago-fit .lc-circuit-tools{gap:.32rem;margin:.45rem 0}
+ .tago-fit .lc-circuit-tabs button{flex:1;min-height:38px}
+ .tago-fit .alert-filters :is(button,select){max-width:100%;white-space:normal}
+ .tago-fit .window-buttons{gap:.32rem}
+ .tago-fit .window-buttons button{font-size:.72rem;max-width:100%;white-space:normal}
+}
+.home-now{display:grid;gap:.5rem}
+.home-readings h2{font-size:1.15rem;margin:0 0 .43rem}
+.home-table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums;text-align:left}
+.home-table th,.home-table td{padding:.35rem .34rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.home-table th:first-child{width:42%}
+.home-table thead th{color:var(--muted);font-size:.77rem}
+.home-table tbody th{font-weight:650}
+.home-table td{color:var(--accent)}
+.home-period:not([hidden]){display:grid;gap:.42rem}
+.home-period-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.43rem}
+.home-period-controls label{display:grid;gap:.18rem;font-size:.76rem;min-width:0}
+.home-period-controls select{min-width:0;width:100%}
+#home-period-status{margin:.08rem 0;font-size:.74rem}
+.tago-fit .home-now .quick-card{min-height:55px;padding:.36rem .44rem}
+.tago-fit .home-now .quick-card p{margin:0;font-size:.68rem}
+@media(max-width:720px){
+ .tago-fit :is(.home-readings,.home-period){padding:.42rem .46rem}
+ .tago-fit .home-readings h2{font-size:.93rem;margin-bottom:.22rem}
+ .home-table :is(th,td){font-size:.69rem;padding:.24rem .17rem}
+ .home-table thead th{font-size:.65rem}
+ .tago-fit .home-now .quick-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:.2rem}
+ .tago-fit .home-now .quick-card{min-height:45px;padding:.25rem .14rem;display:grid;justify-items:center;text-align:center;align-content:center}
+ .tago-fit .home-now .quick-card :is(p,#overview-rings){display:none}
+ .tago-fit .home-now .quick-card .eyebrow{font-size:clamp(.49rem,1.83vw,.62rem);letter-spacing:.03em}
+ .tago-fit .home-now .quick-card :is(h2,strong){font-size:.92rem;margin:0}
+ .tago-fit .environment-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.28rem}
+ .tago-fit .environment-head h3{font-size:.94rem}
+ .tago-fit .environment-head .environment-gauge{display:none}
+ .tago-fit .environment-clock{margin:0;font-size:.58rem}
+ .tago-fit .environment-description{font-size:.68rem;line-height:1.2}
+ .tago-fit #ambientes > .eyebrow{display:none}
+ .tago-fit #ambientes > h2{margin:.1rem 0 .25rem;font-size:1.15rem}
+}
+@media(max-width:380px) and (max-height:690px){
+ .tago-fit .environment-description{display:none}
+ .tago-fit .lc-clock-module{gap:.28rem}
+ .tago-fit .lc-clock-module h2{font-size:.96rem}
+ .tago-fit .home-now .quick-card{min-height:39px}
+ .home-now{gap:.32rem}
+}
+.home-run-state{display:inline-flex;align-items:center;gap:.28rem;border-radius:4px;padding:.17rem .33rem;background:#142c2b;color:#b6ead9;font-size:.69rem;font-weight:700;margin-top:.25rem}
+.home-run-state::before{content:"";width:.42rem;height:.42rem;border-radius:50%;background:#66d9b6}
+.home-run-state[data-paused]{color:#f7dca5;background:#30281b}
+.home-run-state[data-paused]::before{background:#f1c271}
+.home-utilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.29rem;margin:.2rem 0 .36rem}
+.home-utilities>*{font-size:.7rem;line-height:1.25;border:1px solid var(--line);background:#162125;padding:.26rem .33rem;border-radius:4px;color:var(--text);text-decoration:none}
+.tago-fit [data-home-fault]{background:linear-gradient(#6c262b,#431c20)!important;color:#ffe2e2!important;border-color:#f38489!important}
+.tago-fit [data-home-fault] :is(.eyebrow,strong){color:#ffe2e2!important}
+.tago-fit .home-period-active>.lc-clock-module{display:none}
+@media(max-height:630px) and (max-width:720px){
+ .tago-fit .lc-clock-module{padding:.3rem .46rem;gap:.24rem}
+ .tago-fit .lc-clock-module h2{font-size:.86rem;margin:0}
+ .tago-fit .lc-clock-module #lc-clock-zone{display:none}
+ .tago-fit .lc-clock-module #lc-calendar{margin:.13rem 0;font-size:.69rem}
+ .tago-fit .lc-clock-module .home-run-state{font-size:.62rem;margin:0}
+ .tago-fit .lc-clock-module .lc-clock-digit{font-size:1.16rem;padding:.14rem .24rem}
+ .tago-fit .home-readings h2{font-size:.82rem}
+ .tago-fit .home-utilities{margin:.13rem 0 .22rem}
+ .tago-fit .home-table :is(th,td){padding:.18rem .15rem}
+ .tago-fit .home-now .quick-card{min-height:35px}
+}

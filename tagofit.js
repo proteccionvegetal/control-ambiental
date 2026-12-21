@@ -6,6 +6,31 @@ export function chartSize(width,height){
  const rows=Math.max(1,Math.min(3,Math.floor((height+6)/(min+6))));
  return {cols,rows,perPage:cols*rows};
 }
+export function fitStops(depth, capacity, units) {
+ const stops=[0];
+ const usable=Math.max(1,capacity-5);
+ while(depth-stops.at(-1)>capacity){
+   const start=stops.at(-1), limit=start+usable;
+   let cut=limit;
+   for(let i=0;i<units.length;i++){
+     const over=units.filter(({top,bottom})=>top>=start+10&&top<cut&&bottom>cut+1);
+     if(over.length===0)break;
+     cut=Math.min(...over.map(x=>x.top));
+   }
+   stops.push(Math.max(start+Math.min(24,usable),Math.floor(cut)));
+ }
+ return stops;
+}
+function fitUnits(view,capacity) {
+ const selectors="h1,h2,h3,h4,p,li,tr,summary,label,button,[role=img],svg,.metric,.quick-card,.camera-card,.setpoint-dial,.lc-clock-module,.tago-tabs,.tago-system-actions,.environment-head,.lc-h-data";
+ const origin=view.getBoundingClientRect().top;
+ const raw=[...view.querySelectorAll(selectors)].flatMap(node=>{
+   if(!node.getClientRects().length||node.closest(".visually-hidden"))return [];
+   const {top,bottom,height}=node.getBoundingClientRect();
+   return height>=8&&height<=capacity-8?[{top:top-origin,bottom:bottom-origin}]:[];
+ }).filter(x=>x.top>=0);
+ return raw;
+}
 function fitPanels(){
  if(document.body.dataset.panel)return;
  const stage=document.querySelector(".tago-stage");
@@ -16,9 +41,15 @@ function fitPanels(){
  previous.type=next.type="button";previous.textContent="‹ Anterior";next.textContent="Siguiente ›";
  label.setAttribute("aria-live","polite");
  bar.append(previous,label,next);stage.after(bar);
+ const tail=document.createElement("div");tail.className="fit-page-tail";tail.setAttribute("aria-hidden","true");stage.append(tail);
+ const install=document.getElementById("install");
+ if (install) {
+   const dock=document.createElement("div");dock.className="tago-install-dock";
+   dock.append(install);document.querySelector("header.top").append(dock);
+ }
  document.body.classList.add("tago-fit");
  initMobileFullscreen();
- let page=0, pending=0, pages=1, stride=1, chartMode=false, observedView=null;
+ let page=0, pending=0, pages=1, stops=[0], chartMode=false, observedView=null;
  const observer=new ResizeObserver(()=>schedule());
  observer.observe(stage);
  const contentObserver=new ResizeObserver(()=>schedule());
@@ -31,9 +62,13 @@ function fitPanels(){
    pending=0;
    const view=stage.querySelector(".tago-view:not([hidden])");
    if(!view)return;
-   if(observedView!==view){contentObserver.disconnect();contentObserver.observe(view);observedView=view;}
+   if(observedView!==view){
+     if(observedView)clearMasked(observedView);
+     contentObserver.disconnect();contentObserver.observe(view);observedView=view;
+   }
    chartMode=view.getAttribute("aria-label")==="Curvas";
    if(chartMode){
+     tail.style.height="0";
      let panel=view.querySelector("#chart > .tago-tabpanels > :not([hidden])");
      const grid=panel?.matches(".tago-all-curves")?panel:panel?.querySelector(".curve-grid");
      if(!grid)return;
@@ -59,17 +94,31 @@ function fitPanels(){
      stage.scrollTop=0;
    } else {
      const full=stage.clientHeight+(bar.hidden?0:bar.offsetHeight+4);
-     const depth=view.offsetHeight+3;
-     const needs=depth>full+2;
+     const depth=view.offsetHeight+2;
+     const needs=depth>full+1;
      bar.hidden=!needs;
-     // Leave overlap so a card or a paragraph split at an edge is readable.
-     stride=Math.max(1,stage.clientHeight-38);
-     pages=needs?1+Math.ceil(Math.max(0,depth-stage.clientHeight)/stride):1;
+     const capacity=Math.max(25,stage.clientHeight);
+     stops=needs?fitStops(depth,capacity,fitUnits(view,capacity)):[0];
+     pages=stops.length;
      page=Math.min(page,pages-1);
-     const target=Math.min(stride*page,Math.max(0,stage.scrollHeight-stage.clientHeight));
-     if(Math.abs(stage.scrollTop-target)>2)stage.scrollTop=target;
+     const start=stops[page], end=stops[page+1]??depth;
+     tail.style.height=Math.max(0,start+capacity-depth+4)+"px";
+     if(pages>1){
+       view.style.clipPath="inset("+start+"px 0 "+Math.max(0,depth-end-2)+"px 0)";
+       // Hide focus targets that belong to another page, without touching tab state.
+       const top=view.getBoundingClientRect().top;
+       for(const node of view.querySelectorAll("a,button,input,select,textarea,summary,[tabindex]")){
+         const rect=node.getBoundingClientRect(), off=rect.height>0&&(rect.top-top<start-2||rect.bottom-top>end+2);
+         node.toggleAttribute("data-fit-offpage",off);
+       }
+     }else clearMasked(view);
+     if(Math.abs(stage.scrollTop-start)>1)stage.scrollTop=start;
    }
    barState();
+ }
+ function clearMasked(view){
+   view.style.clipPath="";
+   view.querySelectorAll("[data-fit-offpage]").forEach(x=>x.removeAttribute("data-fit-offpage"));
  }
  function schedule(reset=false){
    if(reset){page=0;stage.scrollTop=0;}
@@ -86,11 +135,6 @@ function fitPanels(){
    if(e.target.closest('[role="tab"]'))schedule(true);
    if(!pages||pages===1||!["PageUp","PageDown"].includes(e.key)||e.target.matches("input,textarea,select"))return;
    e.preventDefault();page=Math.min(pages-1,Math.max(0,page+(e.key==="PageDown"?1:-1)));schedule();
- });
- stage.addEventListener("focusin",()=>{
-   if(!chartMode&&pages>1){
-     requestAnimationFrame(()=>{page=Math.min(pages-1,Math.max(0,Math.round(stage.scrollTop/stride)));barState();});
-   }
  });
  addEventListener("resize",()=>schedule(true),{passive:true});
  refresh();

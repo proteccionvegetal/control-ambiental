@@ -16,5 +16,5 @@ test("all institutional marks, navigation styles and script are cached for the i
   for(const file of ["assets/calco-unne.svg","assets/calco-fca.svg","assets/calco-proteccion.svg","tago-console.css?v=1"]){
     assert.ok(index.includes(file),file);assert.ok(sw.includes(file),file);
   }
-  assert.match(sw,/tago-console\.js\?v=1/);
+  assert.match(sw,/tago-console\.js\?v=2/);
 });
